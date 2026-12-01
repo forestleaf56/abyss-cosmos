@@ -223,7 +223,7 @@ table.tt td{padding:8px 6px;border-bottom:1px solid var(--line)} table.tt td:las
   #tabs{justify-content:center;gap:24px}
 }
 @media(max-width:560px){#rankBtn .rk{display:none}#top .title small{display:none}#top{gap:2px}.ib{width:36px}}
-@media(max-width:380px){#sndBtn{display:none}.hud .stats b{font-size:.72rem}.xcard .pic{width:84px;height:64px}}
+@media(max-width:380px){#sndBtn{display:none}#rankBtn{padding:0 8px}.hud .stats b{font-size:.72rem}.xcard .pic{width:84px;height:64px}}
 </style>
 </head>
 <body>
@@ -235,6 +235,7 @@ table.tt td{padding:8px 6px;border-bottom:1px solid var(--line)} table.tt td:las
     <button id="rankBtn" aria-label="Passport"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6.5 1-4.7 4.6 1.1 6.5L12 17l-5.9 3.1 1.1-6.5L2.5 9 9 8z"/></svg><span id="xpLbl">0 XP</span></button>
     <button class="ib" id="sndBtn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg></button>
     <button class="ib" id="fsBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib langBtn" id="langBtn" aria-label="Byt till svenska" style="font-weight:800;font-size:.82rem;letter-spacing:.04em">SV</button>
     <button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
   </header>
   <main id="view" tabindex="-1"></main>
@@ -243,11 +244,12 @@ table.tt td{padding:8px 6px;border-bottom:1px solid var(--line)} table.tt td:las
 <div id="splash">
   <div class="stars"></div><div class="deep"></div><div class="horizon"></div>
   <div class="z">
-    <div class="eyebrow" style="color:#c6b5ff">The Museum of Extremes</div>
-    <h1>ABYSS<br>&amp; COSMOS</h1>
-    <div class="sub">From 10,935 m below to 46.5 billion light-years above</div>
-    <button class="btn pri" id="enterBtn" style="--acc:#7fe7ff">Enter the Museum</button><br>
-    <button class="alt" id="enterNoFs">Continue without fullscreen</button>
+    <div class="eyebrow" style="color:#c6b5ff" data-t="The Museum of Extremes">The Museum of Extremes</div>
+    <h1 data-t="ABYSS&lt;br&gt;&amp;amp; COSMOS">ABYSS<br>&amp; COSMOS</h1>
+    <div class="sub" data-t="From 10,935 m below to 46.5 billion light-years above">From 10,935 m below to 46.5 billion light-years above</div>
+    <button class="btn pri" id="enterBtn" style="--acc:#7fe7ff" data-t="Enter the Museum">Enter the Museum</button><br>
+    <button class="alt" id="enterNoFs" data-t="Continue without fullscreen">Continue without fullscreen</button>
+    <div class="row" style="justify-content:center;margin-top:22px"><button class="chip" data-lang="en">🇬🇧 English</button><button class="chip" data-lang="sv">🇸🇪 Svenska</button></div>
   </div>
 </div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
@@ -1300,32 +1302,331 @@ function planetArt(e,u,defs){
 function artFor(e){return art(e)}
 </script>
 <script>
+/* ============================ SWEDISH CONTENT ============================ */
+const SV={
+zones:{sun:["Solljuszonen","Epipelagialen","Solljus driver fotosyntesen här. Det mesta havsliv du känner till lever i det här tunna, ljusa skiktet."],
+ twi:["Skymningszonen","Mesopelagialen","Det svaga blå ljuset bleknar bort. Djuren har enorma ögon, speglande sidor och ljusorgan."],
+ mid:["Midnattszonen","Batypelagialen","Hit når aldrig något solljus. Det enda ljuset är bioluminescens: levande ljus som djuren själva skapar."],
+ aby:["Abyssalzonen","Abyssopelagialen","Nästan iskallt, krossande tryck och mörker. Väldiga gyttjeslätter täcker mer av jorden än alla kontinenter tillsammans."],
+ had:["Hadalzonen","Djuphavsgravarna","Uppkallad efter Hades, grekernas underjord. Djupa gravar där jordskorpans plattor dyker ner i manteln."]},
+regions:{near:"Nära jorden",sol:"Solsystemet",gal:"Vår galax",deep:"Galaxer och bortom"},
+/* ocean: [name, sci|null, size, facts, dyk] */
+ex:{
+manowar:["Portugisisk örlogsman",null,"tentakler i snitt 10 m, upp till 30 m",["Den är inte ett enda djur utan en koloni av specialiserade individer, zooider: vissa fångar föda, vissa smälter den och vissa fortplantar sig.","En gasfylld flytblåsa fungerar som ett segel. Den kan inte simma utan driver dit vinden blåser.","Dess brännande tentakler släpar oftast omkring 10 m efter, men kan bli 30 m långa."],"Vissa örlogsmän ”seglar” åt vänster och andra åt höger, vilket kan hjälpa till att sprida dem över havet."],
+phyto:["Växtplankton","Kiselalger och dinoflagellater","0,002–1 mm",["De här små drivande algerna står för ungefär hälften av allt syre som bildas på jorden varje år.","Kiselalger bygger invecklade skal av glas (kisel), formade som juveler, mynt och stjärnor.","Vissa dinoflagellater blixtrar blått när de störs och får vågorna att lysa nattetid i ”självlysande vikar”."],"Planktonblomningar kan bli så stora att de syns från rymden som virvlar av turkos och grönt."],
+turtle:["Grön havssköldpadda",null,"upp till 1,5 m",["Honorna återvänder för att lägga ägg på stranden där de själva kläcktes, ibland årtionden senare och tusentals km bort.","De navigerar med hjälp av jordens magnetfält, som en inbyggd kompass.","Sandens temperatur avgör om ungarna blir hanar eller honor: varmare bon ger fler honor."],"De vuxna är växtätare. Det gröna fettet som gett dem namnet kommer från en kost av sjögräs och alger."],
+manta:["Jättemanta",null,"vingbredd upp till 7 m",["Den har en av de största hjärnorna i förhållande till kroppen bland fiskar och kanske till och med känner igen sig själv i en spegel.","Varje manta har ett unikt prickmönster på buken, som ett fingeravtryck.","Den äter nära ytan, men märkta mantor har dykt djupare än 1 000 m."],"Mantor måste simma hela tiden för att andas, eftersom vatten måste strömma över gälarna."],
+mola:["Klumpfisk",null,"upp till 3 m",["Klumpfiskar hör till de tyngsta benfiskarna. En släkting som hittades 2021 vägde 2 744 kg.","En hona kan bära omkring 300 miljoner ägg, fler än något annat känt ryggradsdjur.","Efter djupa, kalla jaktdyk efter maneter solar den på sidan vid ytan för att värma upp sig."],"Stjärtfenan utvecklas aldrig helt. I stället har den en rundad, roderliknande fena som kallas clavus."],
+bluewhale:["Blåval",null,"upp till ~30 m",["Det största djur man vet har levt, större än någon dinosaurie.","Hjärtat väger omkring 180 kg och kan sakta ner till bara 2 slag i minuten under dyk.","Dess lågfrekventa läten är högre än en jetmotor och färdas hundratals kilometer under vattnet."],"En blåval kan sluka upp till 16 ton krill på en enda dag under födosäsongen."],
+comb:["Kammanet","Stammen Ctenophora","mm upp till 1,5 m",["Dess regnbågsskimmer kommer från rader av slående flimmerhår som sprider ljuset. Den lyser inte själv.","Kammaneter är inte riktiga maneter och saknar brännceller. Många fångar byten med klibbiga celler i stället.","Genetiska studier tyder på att kammaneter kan vara den äldsta överlevande grenen på djurens släktträd."],"Många kammaneter kan också skapa eget ljus och blixtrar blågrönt när de störs."],
+firefly:["Eldflugebläckfisk",null,"ungefär 7 cm",["Varje vår samlas miljoner i Toyamabukten i Japan och får strandlinjen att lysa elektriskt blå.","Dess armar bär starka ljusorgan som den kan blixtra med för att blända rovdjur eller locka partner.","Den är en av få bläckfiskar som tros kunna se färger, med tre olika synpigment."],"Ljuset kommer från en kemisk reaktion som drivs av ett enzym som heter luciferas."],
+lantern:["Prickfisk","Familjen Myctophidae","2–30 cm",["Prickfiskar kan vara de talrikaste ryggradsdjuren på jorden.","Varje natt simmar de hundratals meter uppåt för att äta och sjunker tillbaka i gryningen. Det är en del av planetens största vandring.","Rader av ljusorgan (fotoforer) bildar ett mönster som är unikt för varje art."],"Under andra världskriget trodde ekolodsoperatörer att täta lager av prickfiskar var havsbotten. Den ”falska botten” kallas det djupspridande skiktet."],
+blackcoral:["Svart djuphavskorall","Släktet Leiopathes","kolonier upp till ~2 m",["Vissa kolonier har daterats till över 4 000 år, bland de äldsta levande djuren.","Trots namnet är levande svart korall ofta orange, vit eller gul. Bara skelettet är svart.","Djuphavskoraller växer utan solljus och lever på drivande partiklar."],"Varje koloni blir bara några mikrometer bredare per år, så skador från bottentrålning tar årtusenden att läka."],
+hatchet:["Yxfisk","Släktet Argyropelecus","upp till 12 cm",["Ljusorgan på buken lyser så att de matchar det svaga solljuset ovanifrån och suddar ut siluetten. Tricket kallas motbelysning.","Kroppen är tunn som ett blad och täckt av spegelblanka silverfjäll.","Stora rörformiga ögon pekar uppåt för att upptäcka bytens skuggor mot det svaga ljuset."],"Den kan anpassa styrkan på sina buklampor efter skiftande ljus."],
+greenland:["Håkäring",null,"upp till ~6 m",["Det mest långlivade ryggradsdjur man känner till: en uppskattades vara 272–512 år gammal.","Den kryssar fram i omkring 1 km/h, en av de långsammaste simhastigheterna för en fisk av dess storlek.","Många bär på en parasitisk hoppkräfta som sitter fast i ögat."],"Åldern uppskattades 2016 genom kol-14-datering av proteinerna i ögonlinsen."],
+cockeye:["Skelögd bläckfisk",null,"upp till ~20 cm",["Ena ögat är enormt och tittar uppåt efter skuggor mot det svaga solljuset. Det andra är litet och tittar nedåt efter lysande djur.","Huden är full av röda ljusorgan.","Unga skelögda bläckfiskar har lika stora ögon. Det vänstra växer sig mycket större när de blir vuxna."],"Forskare bekräftade tvåögonstrategin 2017 efter att ha studerat flera års djuphavsvideo."],
+barreleye:["Tunnögonfisk",null,"ungefär 15 cm",["Huvudet har en genomskinlig, vätskefylld kupol, och man kan se ögonen inuti den.","De lysande gröna kloten är ögonen. De två ”ögonen” ovanför munnen är egentligen näsborrar.","De rörformiga ögonen kan vridas för att titta rakt upp eller framåt när den följer ett byte."],"Det genomskinliga huvudet beskrevs ordentligt först 2009, eftersom nät förstörde den ömtåliga kupolen."],
+giantsquid:["Jättebläckfisk",null,"upp till ~13 m",["Ögonen är ungefär lika stora som middagstallrikar, bland de största i djurriket.","Den filmades levande i sin djupa miljö för första gången 2012, nära Ogasawaraöarna i Japan.","Kaskeloter jagar jättebläckfiskar, och många valar bär runda sugkoppsärr efter striderna."],"Jättebläckfiskar har munkformade hjärnor där matstrupen går rakt genom mitten."],
+vampire:["Vampyrbläckfisk",null,"ungefär 30 cm",["Den är varken kalmar eller åttaarmad bläckfisk, utan den sista överlevande medlemmen av sin egen urgamla ordning.","Den lever i syreminimumzonen, där nästan inget annat klarar sig.","I stället för bläck släpper den ut ett moln av lysande blått slem för att förvirra rovdjur."],"Trots namnet äter den ”havssnö”: drivande flagor av dött organiskt material som fastnar på klibbiga trådar."],
+loosejaw:["Lösmunnad drakfisk",null,"upp till 25 cm",["Den lyser med en röd strålkastare som de flesta djuphavsdjur inte kan se, som en hemlig mörkerficklampa.","För att se sitt eget röda ljus använder den ett pigment som bildas av klorofyll från födan.","Underkäken saknar botten, vilket gör att den kan smälla igen blixtsnabbt."],"Den har också ett blågrönt ljusorgan som de flesta djuphavsfiskar, så den lyser i två färger som ett trafikljus."],
+frilled:["Kragehaj",null,"upp till 2 m",["Omkring 300 tretandade tänder i ett 25-tal rader gör flykt nästan omöjlig.","Den ålliknande kroppen och de krusiga gälarna påminner om urtida hajar och har gett den smeknamnet ”levande fossil”.","Dräktigheten kan vara upp till 3,5 år, kanske den längsta bland alla ryggradsdjur."],"Den kan fånga bläckfisk genom att böja kroppen och hugga framåt som en orm."],
+goblin:["Trollhaj",null,"upp till ~4 m",["Käkarna skjuts fram som en slangbella för att nappa byten, ett av de snabbaste käkhuggen man känner till.","Den rosa färgen kommer från blodkärl som syns genom den genomskinliga huden.","Den tillhör en hajlinje som är omkring 125 miljoner år gammal."],"Den långa, platta nosen är full av sensorer som känner av bytens svaga elektriska fält."],
+atolla:["Atollamanet",null,"upp till 20 cm",["När den angrips blixtrar den med en snurrande ring av blått ljus. Detta ”tjuvlarm” kan locka större rovdjur som äter angriparen.","Den djupröda färgen ser svart ut i djupet, dit inget rött ljus når.","Ett elektroniskt bete som härmar dess ljusshow hjälpte forskare att filma jättebläckfiskar 2012 och 2019."],"Den har en ovanligt lång tentakel som forskare tror kan användas vid jakt eller fortplantning."],
+angler:["Puckelmarulk",null,"honor upp till 18 cm",["Det lysande betet (escan) lyses upp av kolonier av bakterier som lever i det.","Hos vissa marulkarter biter sig små hanar fast i en hona och växer ihop med hennes kropp för alltid.","Den töjbara magen kan svälja byten lika stora som den själv."],"Bara honorna har ett bete. Hanarna är små och specialiserade på att hitta en partner med luktsinnet."],
+swallower:["Svart slukare",null,"upp till 25 cm",["Den kan svälja fiskar dubbelt så långa och tio gånger tyngre än den själv.","Ibland är målet så stort att det ruttnar innan det smälts, och gasen får slukaren att flyta upp till ytan.","Magen tänjs ut tills huden nästan är genomskinlig."],"Ledade käkar och bakåtriktade tänder låter den ”gå” med käkarna över bytet."],
+isopod:["Jättegråsugga",null,"upp till 50 cm",["Den är släkt med gråsuggor men blir upp till 50 cm lång, ett exempel på djuphavsgigantism.","Den äter döda valar, fiskar och bläckfiskar som sjunker ner ovanifrån.","En som hölls på ett japanskt akvarium klarade sig i över fem år utan att äta."],"När den känner sig hotad kan den rulla ihop sig till en skyddande pansarboll, precis som en gråsugga i trädgården."],
+fangtooth:["Huggtandsfisk",null,"upp till 16 cm",["I förhållande till sin storlek har den de största tänderna av alla havsfiskar.","De två största huggtänderna passar in i hålor på var sida om hjärnan så att den kan stänga munnen.","Den finns från 500 m ner till omkring 5 000 m."],"Ungarna ser så annorlunda ut än de vuxna att de en gång räknades som en egen art."],
+spermwhale:["Kaskelot",null,"upp till 18 m",["Den dyker djupare än 2 000 m och kan stanna nere i över en timme på bläckfiskjakt.","Den har den största hjärnan av alla djur som någonsin levt, omkring 8 kg.","Dess ekolokaliseringsklick når omkring 230 decibel, de högsta ljud något djur gör."],"Kaskeloter sover lodrätt och hänger orörliga nära ytan i korta tupplurar."],
+gulper:["Pelikanål",null,"upp till 1 m",["Den löst ledade munnen är mycket större än resten av kroppen.","Trots den enorma munnen äter den mest små kräftdjur.","Spetsen på den piskliknande stjärten har ett rosarött ljusorgan."],"Munnen fungerar som en pelikans näbbpåse, därav namnet pelikanål."],
+colossal:["Kolossbläckfisk",null,"upp till ~10 m",["Det tyngsta ryggradslösa djur man känner till: en som fångades 2007 vägde omkring 495 kg.","Ögonen, omkring 27 cm i diameter, är de största som någonsin dokumenterats hos något djur.","Vissa sugkoppar har roterande krokar. En unge filmades levande i sin miljö för första gången 2025."],"Den lever i de iskalla vattnen i Södra ishavet runt Antarktis."],
+yeti:["Yetikrabba",null,"ungefär 15 cm",["Den upptäcktes 2005 nära Påskön. Armarna är täckta av silkeslent blont ”hår” (borst).","Släktingar odlar bakterier på håret och viftar med armarna för att ge dem syre och mineraler.","Den är blind, eftersom det inte finns något ljus där den lever."],"Fyndet var så ovanligt att forskarna skapade en helt ny familj för den: Kiwaidae."],
+tubeworm:["Jätterörmask",null,"över 2 m",["Den har varken mun eller tarm. Bakterier inuti den omvandlar giftigt svavelväte till föda, en process som kallas kemosyntes.","Den knallröda plymen är full av hemoglobin som transporterar syre och sulfid till bakterierna.","De hittades vid hydrotermala källor som upptäcktes 1977 och visade att hela ekosystem kan blomstra utan solljus."],"Den är ett av de snabbast växande ryggradslösa djuren man känner till och kan växa upp till 85 cm på ett år."],
+pompeii:["Pompejimask",null,"upp till 13 cm",["Den är ett av de mest värmetåliga komplexa djuren. Röret sitter på skorstenar vid källorna där vattnet kan bli över 80 °C.","En päls av bakterier på ryggen kan fungera som isolering.","Huvudet sticker ut i svalare vatten på omkring 22 °C, en enorm temperaturskillnad längs en liten kropp."],"Den är uppkallad efter Pompeji, den romerska staden som begravdes av en vulkan, och efter farkosten Alvin."],
+glasssponge:["Venus blomkorg",null,"upp till 30 cm",["Skelettet är vävt av glasnålar som leder ljus som optiska fibrer.","Ett räkpar bor ofta inuti, instängda för livet när de växt sig för stora för att ta sig ut. I Japan ges den som bröllopsgåva och symboliserar evig kärlek.","Vissa glassvampar kan vara bland jordens äldsta djur, kanske över 10 000 år gamla."],"Ingenjörer studerar dess gitterstruktur för att konstruera starkare byggnader och broar."],
+scalyfoot:["Fjällfotssnäcka",null,"upp till 4,5 cm",["Den bygger pansar av järnsulfid, det enda djur man vet använder järn i sitt skelett på det sättet.","Foten är täckt av hundratals överlappande metallfjäll.","2019 blev den den första arten som rödlistades som starkt hotad på grund av djuphavsgruvdrift."],"Den lever bara vid ett fåtal hydrotermala källområden i Indiska oceanen."],
+dumbo:["Dumbobläckfisk","Släktet Grimpoteuthis","20–30 cm",["De är de djupast levande åttaarmade bläckfiskar man känner till. En filmades på nästan 7 000 m djup i Javagraven.","Den ”flyger” genom att flaxa med öronliknande fenor och styr med sina simhudsförsedda armar.","Den sväljer sina byten hela i stället för att slita sönder dem."],"Det finns ett 17-tal arter dumbobläckfiskar, uppkallade efter Disneys flygande elefant."],
+bigfin:["Storfenad bläckfisk","Släktet Magnapinna","kanske upp till 8 m",["De långa armarna böjer sig skarpt i ”armbågar” och släpar under den som spindelben.","Nästan alla observationer kommer från video från undervattensfarkoster, och mycket få exemplar har fångats.","Den har filmats på över 6 000 m djup."],"Forskarna vet fortfarande inte hur den jagar. Kanske släpar den sina klibbiga armar längs botten."],
+tripod:["Trebensfisk",null,"kropp ~35 cm",["Den står på tre styva fenstrålar som kan bli en meter långa, som ett kamerastativ.","Den vänder sig mot strömmen och väntar på att små byten ska driva in i de utsträckta främre fenorna.","Varje fisk har både hanliga och honliga organ, så om den inte möter någon partner kan den befrukta sina egna ägg."],"Fenstrålarna blir styva när de fylls med vätska och blir slaka när den simmar."],
+seapig:["Havsgris","Släktet Scotoplanes","upp till 15 cm",["Den är en sjögurka som går över djuphavsslätten på uppblåsta sugfötter.","Hjordar på hundratals kan samlas för att dammsuga upp färsk föda ur gyttjan.","Unga krabbor liftar ibland gömda under dem."],"Havsgrisar verkar söka upp de färskaste matfynden, kanske genom att följa lukten."],
+xeno:["Xenofyofor","Jättelika encelliga organismer","upp till 20 cm",["Varje individ är en enda jättecell, vissa lika stora som en grapefrukt.","De bygger ömtåliga skal av sediment, mineraler och till och med skalbitar från andra djur.","De har hittats ända ner på 10 600 m djup i Marianergraven."],"Deras skal blir små boplatser för maskar, kräftdjur och andra små djur."],
+supergiant:["Superjättemärla",null,"upp till 34 cm",["De flesta märlkräftor är några millimeter långa. Den här blir upp till 34 cm, ett slående fall av djuphavsgigantism.","Den äter kadaver som sjunker till djuphavsbotten.","Den har hittats i djuphavsgravar i både Stilla havet och Atlanten."],"Den stora storleken kan hjälpa den att färdas långt mellan sällsynta måltider."],
+snailfish:["Hadal ringbuk",null,"ungefär 30 cm",["Den är ett topprovdjur i Marianergraven och slukar märlkräftor på omkring 8 000 m djup.","Den mjuka, geléartade kroppen och de böjliga benen hjälper den att klara det krossande trycket.","En molekyl som heter TMAO skyddar dess proteiner. Forskare tror att fiskar inte kan överleva mycket djupare än omkring 8 200–8 400 m."],"2022 filmades en släkting på 8 336 m djup, den djupaste fisk som någonsin observerats."],
+amphipod:["Challengerdjupets märla",null,"upp till 5 cm",["Den trivs allra längst ner i Challengerdjupet, under mer än 1 000 atmosfärers tryck.","Tarmen bildar enzymer som bryter ned trä och växtrester som sjunker ner ovanifrån.","Den kan täcka sitt skal med en aluminiumgel som hindrar det djupa vattnet från att lösa upp dess kalk."],"Forskare har studerat dess enzymer som ett sätt att göra biobränsle av växtavfall."],
+/* space: [name, sub, stats, facts, dyk] */
+earth:["Jorden","Vår hemplanet",[["Diameter","12 742 km"],["Ålder","4,54 miljarder år"],["Havstäckning","~71 %"]],["Den är den enda kända världen med flytande hav på ytan, och det enda kända hemmet för liv.","Kármánlinjen, 100 km upp, är en vanlig gräns för var rymden börjar.","Haven är i genomsnitt omkring 3,7 km djupa och rymmer runt 97 % av allt vatten på jorden."],"Sedd av Voyager 1 från 6 miljarder km bort 1990 var jorden en ”blekblå prick”, mindre än en enda pixel."],
+iss:["Internationella rymdstationen","Laboratorium i omloppsbana",[["Höjd","~410 km"],["Hastighet","~28 000 km/h"],["Bemannad sedan","nov 2000"]],["Den rundar jorden ungefär var 90:e minut, så besättningen ser omkring 16 soluppgångar om dagen.","Den är ungefär lika stor som en fotbollsplan och är den största konstruktion människor har placerat i rymden.","Astronauter har bott ombord utan avbrott sedan november 2000."],"En klar natt är den lätt att se med blotta ögat, ett av de ljusaste föremålen på himlen."],
+hubble:["Rymdteleskopet Hubble","Rymdobservatorium",[["Uppskjutet","1990"],["Spegel","2,4 m"],["Bana","~515 km"]],["Det sköts upp 1990 och har reparerats och uppgraderats i omloppsbana av astronauter under fem serviceuppdrag.","Dess observationer hjälpte till att fastställa universums ålder till omkring 13,8 miljarder år.","Hubble Deep Field avslöjade tusentals galaxer i en himmelsfläck mindre än ett sandkorn på armlängds avstånd."],"Hubbles spegel var först slipad en aning fel, och en korrigering installerades 1993."],
+moon:["Månen","Jordens naturliga satellit",[["Avstånd","384 400 km"],["Ljustid","1,3 s"],["Diameter","3 474 km"]],["Den bildades troligen för omkring 4,5 miljarder år sedan av bråte efter att en himlakropp stor som Mars kolliderat med den unga jorden.","Den glider omkring 3,8 cm längre bort från jorden varje år.","Tolv astronauter gick på den mellan 1969 och 1972."],"Den är bunden av tidvattenkrafter, så samma sida är alltid vänd mot jorden."],
+jwst:["James Webb-teleskopet","Infrarött observatorium",[["Position","Sol–jord L2"],["Spegel","6,5 m, 18 segment"],["Uppskjutet","25 dec 2021"]],["Den guldbelagda berylliumspegeln är 6,5 m bred och byggd av 18 sexkantiga segment.","Ett solskydd i fem lager, stort som en tennisbana, håller instrumenten kallare än –220 °C.","Det ser infrarött ljus och kan därför upptäcka galaxer vars ljus har färdats i över 13 miljarder år."],"Det kretsar runt lagrangepunkt 2, omkring 1,5 miljoner km från jorden, ungefär fyra gånger längre bort än månen."],
+mercury:["Merkurius","Minsta planeten · 0,39 AE från solen",[["Diameter","4 879 km"],["Soldygn","176 jorddygn"],["Temp","–180 till 430 °C"]],["Den är den minsta planeten och den som ligger närmast solen. Ett år där varar bara 88 jorddygn.","Med nästan ingen atmosfär blir dagarna 430 °C heta och nätterna –180 °C kalla.","Kratrar vid polerna som aldrig ser solljus rymmer vattenis."],"Merkurius krymper. När järnkärnan svalnar skrynklas ytan ihop till långa klippbranter."],
+venus:["Venus","Hetaste planeten · 0,72 AE från solen",[["Diameter","12 104 km"],["Yta","~465 °C"],["Tryck","~92 × jordens"]],["Det är den hetaste planeten. En tjock atmosfär av koldioxid stänger inne värmen vid omkring 465 °C, varmt nog att smälta bly.","Ett dygn på Venus (243 jorddygn) är längre än dess år (225 dygn), och den roterar baklänges.","Trycket vid ytan motsvarar att vara omkring 900 m ner i jordens hav."],"Sovjetiska Venera-landare överlevde på ytan i upp till omkring två timmar innan de förstördes."],
+sun:["Solen","Vår stjärna · 1 AE",[["Diameter","1,39 miljoner km"],["Kärna","~15 miljoner °C"],["Ljustid","8 min 20 s"]],["Den innehåller omkring 99,8 % av all massa i solsystemet.","Varje sekund fusionerar den omkring 600 miljoner ton väte till helium.","Solljuset tar ungefär 8 minuter och 20 sekunder att nå jorden."],"I december 2024 flög Parker Solar Probe bara 6,1 miljoner km från solens yta, närmare än någon farkost tidigare."],
+mars:["Mars","Den röda planeten · 1,52 AE",[["Diameter","6 779 km"],["Dygn","24 h 37 min"],["Månar","Phobos och Deimos"]],["Den är röd eftersom ytdammet är rikt på järnoxid: rost.","Olympus Mons är solsystemets högsta vulkan, omkring 22 km hög.","Rovers som Perseverance letar efter spår av forntida liv i uttorkade floddeltan."],"2021 gjorde helikoptern Ingenuity den första motordrivna flygningen på en annan planet."],
+ceres:["Ceres","Dvärgplanet · asteroidbältet",[["Diameter","~940 km"],["Plats","Asteroidbältet"],["Besökt","Dawn, 2015"]],["Den är det största objektet i asteroidbältet och den enda dvärgplaneten i det inre solsystemet.","Ljusa fläckar i kratern Occator är saltavlagringar från saltvatten som trängt upp underifrån.","Den kan fortfarande ha ett lager salt vätska djupt under skorpan."],"Ceres upptäcktes 1801 och räknades en gång som en planet."],
+jupiter:["Jupiter","Gasjätte · 5,2 AE",[["Diameter","139 820 km"],["Dygn","9 h 56 min"],["Kända månar","95+"]],["Den har mer än dubbelt så stor massa som alla andra planeter tillsammans.","Stora röda fläcken är en storm bredare än jorden som har rasat i århundraden.","Dess enorma gravitation kan ha hjälpt till att skydda de inre planeterna genom att avleda kometer."],"Jupiter har det kortaste dygnet av alla planeter: under 10 timmar."],
+io:["Io","Jupiters vulkanmåne",[["Diameter","3 643 km"],["Vulkaner","~400 aktiva"],["Kretsar kring","Jupiter"]],["Den är den mest vulkaniskt aktiva värld man känner till, med omkring 400 aktiva vulkaner.","Tidvattenkrafter från Jupiters gravitation kramar och värmer dess inre.","Vulkanplymer sprutar svavel hundratals kilometer över ytan."],"De gula, röda och vita färgerna kommer från olika former av svavel."],
+europa:["Europa","Jupiters havsmåne",[["Diameter","3 122 km"],["Isskal","~15–25 km"],["Hav","~2 × jordens vatten"]],["Under den isiga skorpan finns ett globalt salt hav som kanske rymmer dubbelt så mycket vatten som alla jordens hav.","Ytan korsas av rödbruna sprickor och åsar.","NASA:s Europa Clipper, uppskjuten 2024, ska undersöka om havet skulle kunna hysa liv."],"Jordens djuphavskällor inspirerar forskarna, eftersom liknande källor på Europas havsbotten skulle kunna ge näring åt liv."],
+ganymede:["Ganymedes","Största månen",[["Diameter","5 268 km"],["Större än","Merkurius"],["Magnetfält","Ja"]],["Den är solsystemets största måne, större än planeten Merkurius.","Den är den enda månen man vet har ett eget magnetfält, som skapar norrsken.","Den döljer troligen ett salt hav under den isiga ytan."],"ESA:s rymdsond JUICE är på väg för att gå i bana runt Ganymedes på 2030-talet."],
+saturn:["Saturnus","Ringprydd jätte · 9,5 AE",[["Diameter","116 460 km"],["Densitet","Lägre än vatten"],["Kända månar","270+"]],["Ringarna består mest av vattenis, från små korn till stenblock, men är på många ställen bara omkring 10 m tjocka.","Saturnus har lägre densitet än vatten, så den skulle flyta i ett tillräckligt stort badkar.","En sexkantig jetström cirklar runt dess nordpol."],"Ringarna kan vara ganska unga, kanske bara några hundra miljoner år gamla."],
+titan:["Titan","Saturnus disiga måne",[["Diameter","5 150 km"],["Yta","–179 °C"],["Lufttryck","1,5 × jordens"]],["Den är den enda månen med en tjock atmosfär, mest av kväve.","Dess sjöar och hav är fyllda av flytande metan och etan.","Sonden Huygens landade där 2005, och NASA:s helikopterfarkost Dragonfly ska enligt planen komma fram på 2030-talet."],"Med låg gravitation och tjock luft skulle en människa kunna flyga på Titan genom att flaxa med vingar fastspända på armarna."],
+enceladus:["Enceladus","Isig gejsermåne",[["Diameter","504 km"],["Reflekterar","~99 % av solljuset"],["Hav","Globalt, salt"]],["Gejsrar vid sydpolen sprutar ut vatten från ett underjordiskt hav i rymden.","Cassini flög genom plymerna och hittade salter, organiska molekyler och tecken på hydrotermal aktivitet.","Den är ett av de mest ljusreflekterande objekten i solsystemet."],"Gejsrarna matar Saturnus svaga E-ring."],
+uranus:["Uranus","Isjätte · 19 AE",[["Diameter","50 724 km"],["Lutning","~98°"],["År","84 jordår"]],["Den roterar liggande på sidan, lutad omkring 98°, troligen efter en jättekollision.","Varje pol får omkring 42 år av oavbrutet solljus, följt av 42 år av mörker.","Metan i atmosfären absorberar rött ljus och ger den en cyanblå färg."],"Uranus var den första planeten som upptäcktes med teleskop, av William Herschel 1781."],
+neptune:["Neptunus","Blåsig isjätte · 30 AE",[["Diameter","49 244 km"],["Vindar","~2 000 km/h"],["År","165 jordår"]],["Den har solsystemets snabbaste vindar, omkring 2 000 km/h.","Den hittades 1846 med hjälp av matematik: astronomer förutsade dess position utifrån störningar i Uranus bana innan någon sett den.","Den fullbordade sitt första hela varv sedan upptäckten 2011."],"Bara en rymdsond har någonsin besökt Neptunus: Voyager 2, år 1989."],
+triton:["Triton","Neptunus infångade måne",[["Diameter","2 707 km"],["Yta","–235 °C"],["Bana","Baklänges"]],["Den kretsar baklänges, vilket tyder på att den är ett infångat objekt från Kuiperbältet.","Voyager 2 såg gejsrar bryta ut från den frusna ytan.","Med omkring –235 °C har den en av de kallaste ytor som uppmätts i solsystemet."],"Triton rör sig långsamt i en spiral inåt och kan en dag slitas sönder till en ring."],
+halley:["Halleys komet","Periodisk komet",[["Omloppstid","~76 år"],["Kärna","15 × 8 km"],["Nästa besök","2061"]],["Den är den mest kända periodiska kometen och syns från jorden ungefär vart 76:e år.","Som längst bort svänger den ut bortom Neptunus bana.","Anteckningar om dess besök går mer än 2 000 år tillbaka."],"Dess dammiga skräp orsakar två meteorskurar varje år: Eta Aquariiderna och Orioniderna."],
+pluto:["Pluto","Dvärgplanet · 39 AE",[["Diameter","2 377 km"],["År","248 jordår"],["Månar","5"]],["New Horizons flög förbi 2015 och avslöjade en jättelik hjärtformad slätt av fruset kväve.","Den har berg av vattenis lika höga som Klippiga bergen.","Den omklassades till dvärgplanet 2006."],"Den största månen, Charon, är så stor att de två kretsar kring en punkt i rymden mellan dem."],
+arrokoth:["Arrokoth","Kuiperbältesobjekt",[["Storlek","~36 km lång"],["Besökt","1 jan 2019"],["Form","Två sammanfogade lober"]],["Det är det mest avlägsna objekt som utforskats på nära håll, besökt av New Horizons den 1 januari 2019.","Det består av två lober som försiktigt fastnat i varandra, en ”snögubbe” bevarad från solsystemets födelse.","Den rödaktiga färgen kommer från organiska molekyler som kallas toliner."],"Namnet betyder ”himmel” på powhatan/algonkinspråk."],
+voyager1:["Voyager 1","Mest avlägsna rymdsonden",[["Uppskjuten","5 sep 1977"],["Hastighet","~17 km/s"],["Avstånd","~1 ljusdygn"]],["Den är det mest avlägsna föremål människor har tillverkat. Runt slutet av 2026 når den omkring ett ljusdygn (~26 miljarder km) från jorden.","Den passerade ut i den interstellära rymden 2012.","Den bär en gyllene skiva med ljud och bilder från jorden, ifall någon någonsin hittar den."],"Radiosignalen är bara omkring 23 watt, ungefär som en kylskåpslampa, och tar nästan ett dygn att nå oss."],
+oort:["Oorts moln","Skal av isiga kroppar",[["Inre kant","~2 000 AE"],["Yttre kant","~100 000 AE"],["Objekt","Kanske biljoner"]],["Det är en väldig, mest teoretisk sfär av isiga kroppar som omger solsystemet.","Den kan sträcka sig 1–3 ljusår ut, en stor del av vägen till närmaste stjärna.","Långperiodiska kometer tros falla inåt härifrån."],"Inget objekt i Oorts moln har någonsin setts på sitt hemavstånd, eftersom de är för små och mörka."],
+proxima:["Proxima Centauri","Närmaste stjärnan",[["Avstånd","4,24 ljusår"],["Typ","Röd dvärg"],["Planeter","Minst 2"]],["Den är stjärnan närmast solen, 4,24 ljusår bort.","Planeten Proxima b ligger i den beboeliga zonen, där flytande vatten kanske kan finnas.","Den är en flarestjärna: plötsliga utbrott kan göra den flera gånger ljusare på några minuter."],"Med Voyager 1:s hastighet skulle resan ta omkring 75 000 år."],
+sirius:["Sirius","Natthimlens ljusaste stjärna",[["Avstånd","8,6 ljusår"],["Typ","A-stjärna + vit dvärg"],["Ljusstyrka","~25 × solens"]],["Den är den ljusaste stjärnan på jordens natthimmel, ofta kallad Hundstjärnan.","Den har en liten följeslagare, Sirius B: en vit dvärg ungefär lika stor som jorden men med nästan solens massa.","De gamla egyptierna följde dess uppgång för att förutsäga Nilens årliga översvämning."],"En tesked material från en vit dvärg skulle väga flera ton på jorden."],
+trappist:["TRAPPIST-1","System med sju planeter",[["Avstånd","~40 ljusår"],["Planeter","7 steniga"],["Stjärna","Ultrasval röd dvärg"]],["Sju steniga planeter i jordens storlek kretsar kring den här lilla, svala stjärnan.","Flera av dem ligger i den beboeliga zonen, där flytande vatten kanske kan finnas.","Alla sju skulle få plats innanför Merkurius bana. Ett ”år” på den innersta varar bara 1,5 dygn."],"JWST undersöker om planeterna har atmosfärer. Hittills ser de innersta ut att vara naken sten."],
+peg51:["51 Pegasi b","Första exoplaneten kring en solliknande stjärna",[["Avstånd","~50 ljusår"],["År","4,2 dygn"],["Upptäckt","1995"]],["Den upptäcktes 1995 av Michel Mayor och Didier Queloz, som fick Nobelpriset i fysik 2019.","Den är en ”het Jupiter”: ungefär halva Jupiters massa, i en bana närmare sin stjärna än Merkurius är solen.","Över 6 000 exoplaneter har nu bekräftats."],"Smeknamnet Dimidium är latin för ”hälften”, efter dess massa på en halv Jupiter."],
+polaris:["Polstjärnan","Nordstjärnan",[["Avstånd","~430 ljusår"],["Typ","Gul superjätte"],["System","Trippelstjärna"]],["Den står nästan rakt ovanför jordens nordpol, så den rör sig knappt över natthimlen.","Den är egentligen ett system med tre stjärnor.","Eftersom jordaxeln långsamt vinglar blir Vega ”polstjärna” om omkring 12 000 år."],"Polstjärnan är en pulserande cepheid, den sortens stjärna astronomer använder för att mäta kosmiska avstånd."],
+betelgeuse:["Betelgeuse","Röd superjätte i Orion",[["Avstånd","~550 ljusår"],["Storlek","~700 × solen"],["Öde","Supernova"]],["Om den ersatte solen skulle den sluka banorna för Merkurius, Venus, jorden och Mars.","Den kommer att explodera som en supernova någon gång inom de närmaste 100 000 åren.","2019–2020 mörknade den dramatiskt efter att ha stött ut ett dammoln."],"När den exploderar kan den lysa lika starkt som en halvmåne och synas i dagsljus i flera veckor."],
+orion:["Orionnebulosan","Stjärnbarnkammare (M42)",[["Avstånd","~1 344 ljusår"],["Bredd","~24 ljusår"],["Synlig","Med blotta ögat"]],["Den är det närmaste stora stjärnbildningsområdet och syns med blotta ögat i Orions svärd.","Tusentals unga stjärnor föds där inne, många med planetbildande skivor.","JWST upptäckte märkliga objekt med Jupiters massa som driver där utan någon stjärna."],"Ljuset du ser från den skickades iväg för omkring 1 300 år sedan, på 600-talet."],
+eagle:["Skapelsens pelare","Örnnebulosan (M16)",[["Avstånd","~6 500 ljusår"],["Högsta pelaren","~4 ljusår"],["Består av","Gas och stoft"]],["De här höga pelarna av kall gas och stoft är platser där nya stjärnor bildas.","Hubbles bild av dem från 1995 blev ett av de mest berömda rymdfotona någonsin.","Strålning från närliggande heta stjärnor nöter långsamt ner pelarna."],"Den högsta pelaren är omkring 4 ljusår lång, ungefär avståndet från solen till närmaste stjärna."],
+crab:["Krabbnebulosan och pulsaren","Supernovarest (M1)",[["Avstånd","~6 500 ljusår"],["Explosionen sågs","1054"],["Pulsarens rotation","30 varv per sekund"]],["Den är resterna av en stjärna vars explosion kinesiska astronomer noterade 1054. Den syntes i dagsljus i omkring tre veckor.","I hjärtat finns en pulsar: en neutronstjärna omkring 20 km bred som snurrar 30 varv per sekund.","En tesked neutronstjärna skulle väga omkring en miljard ton."],"Nebulosan expanderar fortfarande med omkring 1 500 km per sekund."],
+sgra:["Sagittarius A*","Vår galax svarta hål",[["Avstånd","~26 000 ljusår"],["Massa","~4 miljoner solar"],["Avbildat","2022"]],["Det är ett supermassivt svart hål i Vintergatans centrum som väger omkring 4 miljoner solar.","Astronomer bevisade att det finns genom att följa stjärnor som piskar runt det, ett arbete som gav Nobelpriset i fysik 2020.","Event Horizon Telescope avslöjade dess skugga 2022."],"Trots den enorma massan är det ganska lugnt och smuttar på gas i stället för att frossa."],
+milkyway:["Vintergatan","Vår hemgalax",[["Diameter","~100 000 ljusår"],["Stjärnor","100–400 miljarder"],["Ålder","~13,6 miljarder år"]],["Den är en stavspiralgalax, och solen ligger i en mindre spiralarm omkring 26 000 ljusår från centrum.","Solen tar omkring 230 miljoner år på sig att kretsa ett varv runt galaxens centrum.","En mörk natt syns dess skiva som ett lysande band över himlen."],"Härifrån, utanför skivan, ryms hela galaxen i blicken, inklusive varje stjärna människor någonsin sett med blotta ögat."],
+lmc:["Stora magellanska molnet","Satellitgalax",[["Avstånd","~160 000 ljusår"],["Stjärnor","~30 miljarder"],["Synlig","Södra himlen"]],["Det är en liten galax som kretsar kring Vintergatan och syns med blotta ögat från södra halvklotet.","Det innehåller Tarantelnebulosan, det mest aktiva stjärnbildningsområdet i vår lokala galaxgrupp.","Supernova 1987A, den närmaste supernova som setts i modern tid, exploderade här."],"Det är uppkallat efter Ferdinand Magellan, vars besättning noterade det under sin resa jorden runt."],
+andromeda:["Andromedagalaxen","Närmaste stora galaxen (M31)",[["Avstånd","~2,5 miljoner ljusår"],["Stjärnor","~1 biljon"],["Närmar sig","~110 km/s"]],["Det är det mest avlägsna objekt de flesta kan se med blotta ögat.","1925 visade Edwin Hubble att den är en egen galax, vilket bevisade att universum är mycket större än Vintergatan.","Den är på väg mot oss, och de två galaxerna kan smälta samman om flera miljarder år."],"Nya studier uppskattar chansen för en fullständig sammanslagning inom 10 miljarder år till bara omkring 50 %."],
+m87:["M87*","Första svarta hålet som avbildats",[["Avstånd","~55 miljoner ljusår"],["Massa","~6,5 miljarder solar"],["Avbildat","2019"]],["2019 släppte Event Horizon Telescope den första bilden av ett svart hål: M87*.","Det väger omkring 6,5 miljarder solar, och dess händelsehorisont skulle sluka hela vårt planetsystem.","En jetstråle av partiklar skjuter ut från det i nästan ljusets hastighet, över 5 000 ljusår lång."],"Bilden krävde ett planetstort ”virtuellt teleskop” av radioantenner sammankopplade över hela världen."],
+quasar:["3C 273","Den första kvasaren som identifierades",[["Ljusets restid","~2,4 miljarder år"],["Effekt","~4 biljoner solar"],["Identifierad","1963"]],["Det är en kvasar: ett ätande supermassivt svart hål som lyser starkare än hela sin galax.","Maarten Schmidt identifierade den 1963, det första objekt som någonsin erkändes som en kvasar.","Dess ljus lämnade den för omkring 2,4 miljarder år sedan."],"Trots det enorma avståndet är den ljusstark nog att ses i ett bra amatörteleskop."],
+jades:["JADES-GS-z14-0","En av de mest avlägsna kända galaxerna",[["Ljusets restid","~13,5 miljarder år"],["Ses vid","~290 milj. år efter big bang"],["Hittad av","JWST, 2024"]],["Dess ljus har färdats i omkring 13,5 miljarder år, så vi ser den som den var omkring 290 miljoner år efter big bang.","Eftersom rymden har expanderat är den nu omkring 34 miljarder ljusår bort.","Den är överraskande ljusstark och stor för en så tidig galax, vilket förbryllar astronomerna."],"Sedan 2025 har JWST hittat kandidater ännu längre bort, som MoM-z14."],
+cmb:["Kosmisk bakgrundsstrålning","Det observerbara universums kant",[["Utsänd","~380 000 år efter big bang"],["Temperatur","2,725 K"],["Radie","~46,5 miljarder ljusår"]],["Det är universums äldsta ljus, utsänt omkring 380 000 år efter big bang när de första atomerna bildades.","Den fyller hela rymden och är nu bara 2,7 grader över absoluta nollpunkten.","En liten del av bruset på gamla analoga tv-apparater kom från detta urgamla ljus."],"Det observerbara universum är omkring 93 miljarder ljusår tvärs över. Det är långt mer än 13,8 miljarder eftersom rymden själv har expanderat."]
+},
+omarks:[["Havsytan","Ytan: 1 atmosfärs tryck"],["Rött ljus nästan borta","Vattnet absorberar rött först. Röda fiskar börjar se grå ut."],["Gräns för sportdykning","Det mesta av sportdykarutbildningen slutar här"],["Djupaste fridyk utan gränser","Herbert Nitsch, 2007, på ett andetag"],["Djupaste dyk med tuber","Ahmed Gabr, 2014. Tryck: ~34 atm"],["Burj Khalifas höjd","Världens högsta byggnad skulle precis nå ytan härifrån"],["Solljuset tar slut","Härifrån är det enda ljuset det som levande varelser gör"],["Rekord för Cuviers näbbval","Det djupast dykande däggdjur man känner till, 2014"],["Havets medeldjup","Det mesta av havet är djupare än man tror"],["RMS Titanic","Vraket hittades här 1985"],["In i djuphavsgravarna","Mindre än 1 % av havsbotten är så här djup"],["Djupaste fisken som filmats","En ringbuk, Izu-Ogasawaragraven, 2022"],["Mount Everests höjd","Everest placerad på botten här skulle fortfarande vara ~2 km under ytan"],["Över 1 000 atmosfärer","Ungefär en liten bils vikt på varje kvadratcentimeter"],["Trieste, 1960","Piccard och Walsh: de första människorna på botten"]],
+smarks:[["Kármánlinjen","Där rymden ofta sägs börja"],["GPS-satelliter","I bana på ~20 200 km"],["Geostationär bana","Satelliter här följer jordens rotation och ser ut att sväva stilla"],["1 astronomisk enhet","Avståndet jorden–solen: 149,6 miljoner km"],["Heliopausen","Där solvinden möter den interstellära rymden (~121 AE)"],["1 ljusår","9,46 biljoner km: så långt ljuset färdas på ett år"],["Galaxens centrala region","Tätt packad med gamla stjärnor och gas"],["Lokala gruppens kant","Vårt grannskap med ~80 galaxer"],["Laniakea-superhopen","Vårt kosmiska hem med ~100 000 galaxer"]],
+qb:[
+["Ungefär hur stor del av jordens yta täcks av hav?","~71 %","~50 %","~85 %","~60 %","Haven täcker omkring 71 % av jordens yta och rymmer omkring 97 % av vattnet."],
+["Hur djupt är Challengerdjupet, havets djupaste kända punkt?","~10 935 m","~8 849 m","~6 000 m","~15 200 m","Challengerdjupet i Marianergraven är omkring 10 935 m djupt."],
+["Under ungefär vilket djup försvinner solljuset helt?","1 000 m","50 m","200 m","4 000 m","Midnattszonen börjar på omkring 1 000 m, dit inget solljus når."],
+["Vattentrycket ökar med ungefär 1 atmosfär för varje…","10 m","1 m","100 m","1 km","Var tionde meter havsvatten lägger till en atmosfärs tryck."],
+["Vilken färg på ljuset når längst genom havsvatten?","Blått","Rött","Gult","Orange","Vattnet absorberar rött först och blått sist, därför ser djuphavet blått ut."],
+["Jätterörmaskar saknar mun. Hur får de föda?","Bakterier inuti dem tillverkar den","De tar upp solljus","De filtrerar havsvatten","De tar upp salt","Bakterier i maskarna gör om svavelväte till föda (kemosyntes)."],
+["Vad är ”havssnö”?","Drivande flagor av organiskt skräp","Fruset havsvatten","Mineraler från källor","Bara planktonägg","Havssnö är ett ständigt duggregn av döda organismer, avföring och slem som sjunker ovanifrån."],
+["Ekosystem vid hydrotermala källor upptäcktes år…","1977","1872","1960","2001","Farkosten Alvin hittade liv vid källorna i Galápagosriften 1977."],
+["Vilka nådde först Challengerdjupet, 1960?","Jacques Piccard och Don Walsh","Cousteau och Gagnan","James Cameron","Armstrong och Aldrin","Batyskafen Trieste tog Piccard och Walsh till botten 1960."],
+["Varifrån får marulkens lysande bete sitt ljus?","Symbiotiska bakterier","Elektriska organ","Reflekterat månsken","Brinnande fett","Kolonier av ljusproducerande bakterier lever i betet."],
+["Vad är motbelysning?","Lysande buklampor som döljer en siluett","Att se i mörker","Att färga huden röd","Ekolokalisering","Genom att lysa i takt med det svaga ljuset ovanifrån blir djuren osynliga underifrån."],
+["Vilket djur är det tyngsta kända ryggradslösa djuret?","Kolossbläckfisk","Jättegråsugga","Japansk spindelkrabba","Jättebläckfisk","En kolossbläckfisk som fångades 2007 vägde omkring 495 kg."],
+["Varför är många djuphavsdjur röda?","Rött ser svart ut där rött ljus inte når","Rött lockar partner i solljus","Rött absorberar värme","Blodet sitter utanpå kroppen","Utan rött ljus i djupet är röda djur i praktiken osynliga."],
+["Vilket djur är det mest långlivade kända ryggradsdjuret?","Håkäring","Vithaj","Trollhaj","Valhaj","En håkäring uppskattades vara 272–512 år gammal."],
+["Ungefär hur djupt ligger Titanics vrak?","3 800 m","380 m","10 900 m","1 200 m","Titanic vilar på omkring 3 800 m djup i Nordatlanten."],
+["Vilken havszon är uppkallad efter grekernas underjord?","Hadalzonen","Abyssalzonen","Batyalzonen","Pelagialen","Hadalzonen (under 6 000 m) är uppkallad efter Hades."],
+["Vilket är det största djur man vet har levt?","Blåval","Megalodon","Argentinosaurus","Kaskelot","Blåvalar blir omkring 30 m långa och kan väga upp till ungefär 190 ton."],
+["Ungefär hur stor del av havsbotten var detaljkartlagd i mitten av 2020-talet?","Ungefär en fjärdedel","Nästan allt","Ungefär 5 %","Exakt hälften","Projektet Seabed 2030 rapporterade ungefär en fjärdedel kartlagd i hög upplösning."],
+["Vilken djuphavsfisk använder en röd strålkastare?","Lösmunnad drakfisk","Prickfisk","Tunnögonfisk","Huggtandsfisk","De flesta djuphavsdjur kan inte se rött, så drakfisken jagar med en osynlig stråle."],
+["Varför rödlistades fjällfotssnäckan som hotad?","Hotet från djuphavsgruvdrift","Överfiske","Plastföroreningar","Varmare ytvatten","Dess få källområden överlappar med områden där man vill bryta mineraler."],
+["Hur hittar kaskeloter bläckfiskar i totalt mörker?","Ekolokaliseringsklick","Lysande ögon","Luktsinnet","Elsinne","Deras klick, de högsta ljud något djur gör, studsar mot bytet."],
+["Vad är en ”valfall”?","Ett valkadaver som blir ett ekosystem på havsbotten","En val som hoppar ur vattnet","En valvandring","Ett vattenfall under vattnet","En enda sjunken val kan föda djuphavsliv i årtionden."],
+["Vad får kammaneter att skimra i regnbågens färger?","Slående flimmerhår som sprider ljus","Bioluminescens","Olja på huden","Reflexer från fiskar","Rader av slående flimmerhår sprider ljuset till regnbågar."],
+["Den djupaste fisk som filmats (2022) var en…","Ringbuk","Marulk","Brosme","Prickfisk","En ringbuk filmades på 8 336 m i Izu-Ogasawaragraven."],
+["Dygnsvis vertikal vandring betyder att djur…","Simmar upp på natten och ner på dagen","Flyttar norrut på vintern","Byter kön","Övervintrar i gyttja","Miljarder djur gör den här resan varje dygn, jordens största vandring."],
+["Vad står ROV för?","Fjärrstyrd undervattensfarkost","Snabb havsresenär","Robotiskt rymdfartyg","Forskningsventil för syre","ROV (Remotely Operated Vehicle) är obemannade robotar som styrs från ett fartyg via en kabel."],
+["Vilket fördrag, som enades om 2023, skyddar livet på det fria havet?","Havsfördraget (BBNJ)","Antarktisfördraget","Kyotoprotokollet","Rymdfördraget","Havsfördraget gäller biologisk mångfald i vatten utanför nationella gränser."],
+["Ungefär hur stor del av syret som bildas på jorden kommer från havets växtplankton?","Ungefär hälften","Under 5 %","Allt","Ungefär 10 %","Växtplankton bildar ungefär hälften av jordens årliga syre."],
+["Tunnögonfiskens genomskinliga huvud låter den…","Titta uppåt genom sitt eget huvud","Lysa starkare","Andas lättare","Lagra mat","De rörformiga ögonen sitter i en genomskinlig kupol och kan vridas för att titta uppåt."],
+["Vad är syreminimumzonen?","Ett vattenlager med mycket lite syre","En djuphavsgrav","Vattnet ovanför källor","Ett område under is","Vampyrbläckfiskar hör till de få djur som är anpassade för att leva där."],
+["Hur lång tid tar solljuset att nå jorden?","~8 min 20 s","~1 sekund","~1 timme","~1 dygn","Ljuset färdas 150 miljoner km från solen på ungefär 8 minuter och 20 sekunder."],
+["Vilken planet är hetast?","Venus","Merkurius","Mars","Jupiter","Merkurius ligger närmare solen, men Venus tjocka koldioxidatmosfär håller kvar värmen vid ~465 °C."],
+["Vad är ett ljusår?","Sträckan ljuset färdas på ett år","Tiden det tar för jorden att gå runt solen","En enhet för ljusstyrka","Ljusets hastighet","Ett ljusår är omkring 9,46 biljoner km, en sträcka och inte en tid."],
+["Vilken är den största planeten?","Jupiter","Saturnus","Neptunus","Jorden","Jupiter har mer än dubbelt så stor massa som alla andra planeter tillsammans."],
+["Vilken måne har sjöar av flytande metan?","Titan","Europa","Io","Månen","Titans sjöar och hav är fyllda av flytande metan och etan."],
+["Vilken är solsystemets högsta vulkan?","Olympus Mons","Mauna Kea","Mount Everest","Maxwell Montes","Olympus Mons på Mars är omkring 22 km hög."],
+["Vilken planet roterar liggande på sidan?","Uranus","Neptunus","Venus","Saturnus","Uranus lutar omkring 98°, troligen efter en jättekollision för länge sedan."],
+["Vilken planet har lägre densitet än vatten?","Saturnus","Jupiter","Mars","Uranus","Saturnus genomsnittliga densitet är lägre än vattnets."],
+["Vilken stjärna ligger närmast solen?","Proxima Centauri","Sirius","Polstjärnan","Betelgeuse","Proxima Centauri ligger 4,24 ljusår bort."],
+["Vad är Stora röda fläcken?","En jättestorm på Jupiter","En krater på Mars","En solfläck","En nebulosa","Det är en storm bredare än jorden som har pågått i århundraden."],
+["Vad visade Edwin Hubble om Andromeda 1925?","Att den är en egen galax","Att den är en nebulosa i vår galax","Att den är ett svart hål","Att den är en döende stjärna","Det visade att universum är mycket större än Vintergatan."],
+["Vilket svart hål avbildades först (2019)?","M87*","Sagittarius A*","Cygnus X-1","Gaia BH1","Event Horizon Telescope avbildade M87* 2019 och Sgr A* 2022."],
+["Vilket år landade Apollo 11 på månen?","1969","1957","1975","1961","Neil Armstrong och Buzz Aldrin landade den 20 juli 1969."],
+["Vad är den kosmiska bakgrundsstrålningen?","Kvarvarande ljus från det tidiga universum","Ett moln av mörk materia","Radiobrus från Jupiter","En stjärnhop","Den sändes ut omkring 380 000 år efter big bang."],
+["Vad är en pulsar?","En snabbt roterande neutronstjärna","En pulserande planet","En sorts komet","En döende galax","Pulsarer sveper strålar av strålning genom rymden som fyrtorn."],
+["Vem var den första människan i rymden?","Jurij Gagarin","Neil Armstrong","Alan Shepard","Valentina Teresjkova","Gagarin kretsade runt jorden den 12 april 1961."],
+["Vilken av dessa månar är större än planeten Merkurius?","Ganymedes","Europa","Io","Månen","Ganymedes (5 268 km) är större än Merkurius (4 879 km). Det är även Titan."],
+["Vilken rymdsond är längst från jorden?","Voyager 1","Voyager 2","New Horizons","Pioneer 10","Voyager 1, uppskjuten 1977, är omkring ett ljusdygn bort."],
+["Vad gör Mars röd?","Järnoxid (rost)","Röda växter","Het lava","Reflexer från himlen","Dess damm är rikt på järnoxid."],
+["Ungefär hur gammalt är universum?","13,8 miljarder år","4,5 miljarder år","100 miljarder år","1 miljard år","4,5 miljarder år är solsystemets ålder."],
+["Vad är en exoplanet?","En planet som kretsar kring en annan stjärna","En dvärgplanet","En måne","En vilsekommen komet","Över 6 000 exoplaneter har bekräftats."],
+["Vad kommer Betelgeuse till slut att göra?","Explodera som en supernova","Förvandlas till en planet","Kollidera med solen","Krympa till en komet","Den röda superjätten exploderar någon gång inom de närmaste 100 000 åren."],
+["Vilken måne sprutar vattengejsrar ut i rymden från ett dolt hav?","Enceladus","Ganymedes","Phobos","Callisto","Cassini flög genom Enceladus plymer."],
+["Vilken planet har snabbast vindar?","Neptunus","Jorden","Mars","Merkurius","Neptunus vindar når omkring 2 000 km/h."],
+["Vad är en stjärnas ”beboeliga zon”?","Området där flytande vatten skulle kunna finnas","Där astronauterna bor","En del av ISS","Jordens atmosfär","Den kallas också guldlockszonen: inte för varmt, inte för kallt."],
+["Hur ofta går ISS ett varv runt jorden?","Ungefär var 90:e minut","Var 24:e timme","Varje vecka","Varje månad","I ~28 000 km/h ser besättningen omkring 16 soluppgångar om dagen."],
+["Vilken sorts ljus observerar JWST främst?","Infrarött","Röntgen","Gammastrålning","Bara ultraviolett","Infrarött låter teleskopet se genom stoft och upptäcka mycket avlägsna, rödförskjutna galaxer."],
+["Vilken planet har ett dygn som är längre än dess år?","Venus","Merkurius","Mars","Jupiter","Ett dygn på Venus varar 243 jorddygn och dess år 225."],
+["Var finns ”Skapelsens pelare”?","Örnnebulosan","Orionnebulosan","Krabbnebulosan","Andromeda","De är pelare av gas och stoft i Örnnebulosan (M16)."],
+["Vad finns i Vintergatans centrum?","Ett supermassivt svart hål","Solen","En jättelik blå stjärna","Ingenting alls","Sagittarius A* har omkring 4 miljoner gånger solens massa."],
+["På vilken höjd ligger Kármánlinjen, en vanlig gräns för rymden?","100 km","10 km","1 000 km","36 000 km","100 km används ofta som rymdens gräns."],
+["Vilken värld har flest aktiva vulkaner?","Io","Jorden","Venus","Mars","Jupiters måne Io har omkring 400 aktiva vulkaner."]
+],
+timeline:[
+["Solen i centrum","Kopernikus publicerar sin modell där planeterna kretsar kring solen."],
+["Galileis månar","Galilei upptäcker fyra månar som kretsar kring Jupiter med ett teleskop."],
+["Gravitationens lagar","Newtons Principia förklarar banorna med en enda universell gravitationslag."],
+["Uranus upptäcks","William Herschel hittar den första planeten som upptäckts med teleskop."],
+["Neptunus förutsägs","Le Verrier räknar ut Neptunus position, och Galle hittar den inom en grad."],
+["HMS Challenger sticker till sjöss","En fyraårig resa grundar oceanografin och upptäcker omkring 4 700 nya arter."],
+["Öuniversum","Edwin Hubble visar att Andromeda är en egen galax."],
+["Det expanderande universum","Hubble upptäcker att avlägsna galaxer rusar bort från oss."],
+["Batysfärens rekord","William Beebe och Otis Barton dyker till 923 m i en stålkula."],
+["Aqualungen","Cousteau och Gagnan uppfinner den moderna dykregulatorn."],
+["Riftdalen avslöjas","Marie Tharp upptäcker riftdalen längs Mittatlantiska ryggen, ett viktigt bevis för plattektoniken."],
+["Sputnik 1","Den första konstgjorda satelliten piper sig runt jorden."],
+["Trieste når botten","Jacques Piccard och Don Walsh dyker ner till Challengerdjupet."],
+["Första människan i rymden","Jurij Gagarin kretsar runt jorden i Vostok 1."],
+["Alvin tas i tjänst","Den berömda forskningsfarkosten inleder årtionden av djuphavsupptäckter."],
+["Ekot från big bang","Penzias och Wilson upptäcker den kosmiska bakgrundsstrålningen."],
+["Apollo 11","Neil Armstrong och Buzz Aldrin går på månen."],
+["Liv utan solljus","Alvin upptäcker ekosystem vid hydrotermala källor i Galápagosriften."],
+["Voyagersonderna skjuts upp","Voyager 1 och 2 inleder sin stora resa till de yttre planeterna."],
+["Titanic hittas","Robert Ballard och Jean-Louis Michel lokaliserar vraket på 3 800 m djup."],
+["Hubble och den blekblå pricken","Hubble skjuts upp, och Voyager 1 fotograferar jorden från 6 miljarder km."],
+["Första exoplaneten kring en solliknande stjärna","Mayor och Queloz upptäcker 51 Pegasi b."],
+["Alltid bemannad","ISS börjar vara bemannad utan avbrott."],
+["Yetikrabban","En hårig, blind krabba från Stillahavets källor beskrivs som en ny familj."],
+["Census of Marine Life","En tioårig inventering rapporterar över 1 200 nybeskrivna arter."],
+["Jättebläckfisken filmas","Den första videon av en levande jättebläckfisk i dess djupa miljö."],
+["Deepsea Challenger","James Cameron gör det första soloduket till Challengerdjupet."],
+["Interstellär","Voyager 1 passerar heliopausen och når den interstellära rymden."],
+["Pluto avslöjas","New Horizons flyger förbi Pluto och hittar dess isiga hjärta."],
+["Gravitationsvågor","LIGO upptäcker krusningar i rumtiden från kolliderande svarta hål."],
+["Första bilden av ett svart hål","Event Horizon Telescope avbildar M87*."],
+["Fem djup","Victor Vescovo dyker till den djupaste punkten i alla fem haven."],
+["Flygning på Mars","Ingenuity gör den första motordrivna flygningen på en annan planet. JWST skjuts upp den 25 december."],
+["Djupaste fisken","En ringbuk filmas på 8 336 m djup."],
+["Vårt svarta hål","Skuggan av Sagittarius A* avslöjas. DART knuffar asteroiden Dimorphos ur kurs."],
+["Havsfördraget","Länderna enas om ett fördrag för att skydda den biologiska mångfalden på det fria havet."],
+["Att nudda solen","Parker Solar Probe passerar 6,1 miljoner km från solens yta."],
+["Kolossbläckfisk på film","En ung kolossbläckfisk filmas levande i det fria för första gången."],
+["Rubins första ljus","Vera C. Rubin-observatoriet släpper sina första bilder av södra himlen."],
+["Havsfördraget träder i kraft","Fördraget börjar gälla i januari, efter att över 60 länder ratificerat det."],
+["Ett ljusdygn","Voyager 1 närmar sig ett ljusdygn (~26 miljarder km) från jorden."]
+],
+gloss:[
+["Abyssalslätt","Platt, sedimenttäckt djuphavsbotten, oftast 3 000–6 000 m ner. Tillsammans täcker abyssalslätterna ungefär halva jordens yta."],
+["Bioluminescens","Ljus som skapas av en levande organism genom en kemisk reaktion, oftast med luciferin och enzymet luciferas."],
+["Fotofor","Ett ljusalstrande organ hos många djuphavsfiskar, bläckfiskar och kräftdjur."],
+["Kemosyntes","Att tillverka föda av kemikalier som svavelväte eller metan i stället för solljus. Den driver ekosystemen vid källor och läckor."],
+["Hydrotermal källa","En spricka i havsbotten som släpper ut vatten uppvärmt av magma, ofta rikt på mineraler. ”Svarta rökare” kan bli över 400 °C."],
+["Kallvattenläcka","En plats där metan och andra vätskor sakta läcker ur havsbotten och ger näring åt kemosyntetiskt liv."],
+["Havssnö","Ett ständigt regn av organiska partiklar som sjunker från de övre vattenlagren: huvudföda för många djuphavsdjur."],
+["Motbelysning","Kamouflage där ett djur lyser från buken för att matcha det svaga ljuset ovanifrån och dölja sin siluett."],
+["Dygnsvis vertikal vandring","Många havsdjurs dagliga resa mot ytan på natten och tillbaka ner i djupet på dagen."],
+["Termoklin","Ett skikt där vattentemperaturen sjunker snabbt med djupet och skiljer varmt ytvatten från kallt djupvatten."],
+["Hadalzon","Den djupaste delen av havet, under omkring 6 000 m, som främst finns i djuphavsgravar."],
+["Pelagisk","Som lever i den öppna vattenmassan, bort från botten och kusterna."],
+["Bentisk","Som lever på eller i havsbotten."],
+["Djuphavsgigantism","Att vissa djuphavsdjur, som gråsuggor och märlkräftor, blir mycket större än sina släktingar på grunt vatten."],
+["Sifonofor","Ett koloniellt djur av många specialiserade enheter (zooider) som fungerar som ett, till exempel portugisisk örlogsman."],
+["Plankton","Organismer som driver med strömmarna. Växtplankton fotosyntetiserar, och djurplankton är djur."],
+["ROV","Remotely Operated Vehicle: en obemannad undervattensrobot som styrs från ytan via en kabel."],
+["Undervattensfarkost","Ett litet bemannat eller obemannat fartyg byggt för att dyka djupt, som Alvin eller Limiting Factor."],
+["Atmosfär (atm)","En tryckenhet lika med det genomsnittliga lufttrycket vid havsytan. Var tionde meter havsvatten lägger till omkring 1 atm."],
+["Valfall","Ett valkadaver på djuphavsbotten som föder en rad olika samhällen i år eller årtionden."],
+["Syreminimumzon","Ett vattenlager på medeldjup, ofta 200–1 500 m, där det lösta syret är mycket lågt."],
+["Ekolod (sonar)","Att använda ljudpulser och deras ekon för att kartlägga havsbotten eller hitta föremål under vattnet."],
+["Djuphavsgrav","En lång, smal och mycket djup sänka där en kontinentalplatta dyker in under en annan."],
+["Kontinentalsockel","Den grunda, svagt sluttande havsbotten vid kanten av en kontinent, oftast grundare än 200 m."],
+["Uppvällning","När vindar knuffar bort ytvatten och kallt, näringsrikt djupvatten stiger upp och ersätter det, vilket ger rika fiskevatten."],
+["Astronomisk enhet (AE)","Det genomsnittliga avståndet mellan jorden och solen, omkring 149,6 miljoner km."],
+["Ljusår","Sträckan ljuset färdas på ett år, omkring 9,46 biljoner km."],
+["Parsec","Omkring 3,26 ljusår, en avståndsenhet som bygger på stjärnornas skenbara förflyttning (parallax)."],
+["Exoplanet","En planet som kretsar kring en annan stjärna än solen."],
+["Beboelig zon","Det avstånd från en stjärna där flytande vatten skulle kunna finnas på en planets yta."],
+["Nebulosa","Ett moln av gas och stoft i rymden. Vissa är barnkammare för stjärnor, andra rester av döda stjärnor."],
+["Supernova","Den explosiva döden för en massiv stjärna, eller för en vit dvärg, som en kort stund kan lysa starkare än en hel galax."],
+["Neutronstjärna","Den ultratäta kollapsade kärnan som blir kvar efter vissa supernovor, omkring 20 km bred men tyngre än solen."],
+["Pulsar","En roterande neutronstjärna vars strålar sveper förbi jorden som ett fyrtorn."],
+["Magnetar","En neutronstjärna med extremt starkt magnetfält, de starkaste magneter man känner till."],
+["Svart hål","Ett område där gravitationen är så stark att ingenting, inte ens ljus, kan komma undan."],
+["Händelsehorisont","Gränsen runt ett svart hål bortom vilken det är omöjligt att fly."],
+["Ackretionsskiva","En virvlande skiva av het gas som spiralerar in mot ett svart hål eller en ung stjärna."],
+["Galax","Ett enormt system av stjärnor, gas, stoft och mörk materia som hålls samman av gravitationen."],
+["Kvasar","En extremt ljusstark galaxkärna som drivs av ett ätande supermassivt svart hål."],
+["Rödförskjutning","När ljus sträcks ut till längre, rödare våglängder när rymden expanderar eller när objekt rör sig bort."],
+["Kosmisk bakgrundsstrålning","Efterglöden från big bang, utsänd omkring 380 000 år efter början."],
+["Mörk materia","Osynlig materia som bara märks genom sin gravitation. Den utgör omkring 85 % av all materia."],
+["Mörk energi","En gåtfull effekt som får universums expansion att gå allt snabbare."],
+["Lagrangepunkt","En plats där gravitationen från två stora kroppar tar ut varandra så att en rymdfarkost kan hålla sin position. JWST befinner sig nära L2."],
+["Flykthastighet","Den fart som krävs för att slita sig loss från en himlakropps gravitation: omkring 11,2 km/s från jorden."],
+["Bunden rotation","När en måne alltid visar samma sida mot sin planet, som vår måne gör."],
+["Kuiperbältet","En skiva av isiga kroppar bortom Neptunus, hem för Pluto och Arrokoth."],
+["Oorts moln","Ett teoretiskt väldigt skal av isiga objekt runt solsystemet, källan till långperiodiska kometer."],
+["Kryovulkan","En ”isvulkan” som får utbrott av vatten, ammoniak eller metan i stället för smält sten."],
+["Röd jätte","En stjärna sent i livet som har svällt upp till enorm storlek när vätet i kärnan börjar ta slut."],
+["Vit dvärg","Den heta kärna i jordens storlek som blir kvar när en solliknande stjärna dör."],
+["Big bang","Universums heta, täta början på expansionen för omkring 13,8 miljarder år sedan."],
+["Ljustid","Hur lång tid ljuset tar att färdas en sträcka. Att se långt bort är att se tillbaka i tiden."]
+],
+labs:{pressure:["Trycklabbet","Krossa en frigolitmugg och krymp en ballong medan du sjunker ner till Challengerdjupet."],color:["Färger som försvinner","Se rött, orange och gult försvinna med djupet, och tänd en dyklampa."],biolum:["Levande ljus","Måla med lysande plankton, göm en fisk med motbelysning och sätt igång ett tjuvlarm."],gravity:["Gravitationslabbet","Din vikt, hopphöjd och ett falltest på 14 världar, och på solen."],light:["Ljusets hastighet","Tävla med en ljusstråle till månen, Mars och stjärnorna, och jämför med bilar, jetplan och Voyager."],orbit:["Banlekplatsen","Kasta ut planeter runt en stjärna och se vilka banor som håller."],scale:["Storleksjämförelse","Zooma ut från månar till de största stjärnorna, och jämför havsdjur med en dykare."]},
+badges:{first:["Första besöket","Öppna din första utställning"],ten:["Nyfiken","Besök 10 utställningar"],forty:["Intendent","Besök 40 utställningar"],allocean:["Havets mästare","Besök alla havsutställningar"],allspace:["Stjärnvaktare","Besök alla rymdutställningar"],twilight:["In i mörkret","Dyk förbi 1 000 m"],abyss:["Abyssaldykare","Dyk förbi 4 000 m"],challenger:["Challengerdjupet","Nå den djupaste punkten"],moonshot:["Månfärd","Flyg förbi månen"],interstellar:["Interstellär","Flyg förbi Voyager 1"],intergal:["Intergalaktisk","Nå Andromeda"],edge:["Allts kant","Nå den kosmiska bakgrundsstrålningen"],quiz1:["Quiznybörjare","Gör klart ett quiz"],quiz10:["Quizveteran","Gör klart 10 quiz"],perfect:["Felfri","Få 10/10 på ett quiz"],daily:["Daglig upptäckare","Klara en dagens utmaning"],labrat:["Labbforskare","Testa alla 7 labben"],orbiter:["Banmekaniker","Håll 5 planeter i bana samtidigt"],historian:["Historiker","Utforska tidslinjen"],lexicon:["Ordkonstnär","Öppna ordlistan"],fav5:["Samlare","Lägg till 5 favoriter"],regular:["Stamgäst","Besök museet 3 olika dagar"]},
+ranks:["Kadett","Upptäckare","Navigatör","Forskare","Intendent","Legend"]
+};
+
+/* ============================ I18N ENGINE ============================ */
+let LANG=(()=>{try{const s=JSON.parse(localStorage.getItem("abyssCosmos.v1")||"null");if(s&&s.s&&s.s.lang)return s.s.lang}catch(e){}return /^sv\b/i.test(navigator.language||"")?"sv":"en"})();
+const SVUI={" (including +50 daily bonus)": " (inklusive +50 i dagsbonus)", " (not supported on this device: add to Home Screen instead)": " (stöds inte på den här enheten: lägg till på hemskärmen i stället)", " AU": " AE", " Did you know? ": " Visste du att? ", " Find it on the ": " Hitta den på ", " Return to Earth": " Tillbaka till jorden", " Return to the surface": " Tillbaka till ytan", " XP to ": " XP till ", " Zoom in": " Zooma in", " billion ly": " miljarder ljusår", " billion yrs": " miljarder år", " creatures from 5 zones": " varelser från 5 zoner", " worlds, stars & galaxies": " världar, stjärnor och galaxer", " days": " dagar", " exhibits visited · ": " utställningar besökta · ", " is typically seen around ": " ses oftast på ungefär ", " m, in the ": " m, i ", " key terms": " nyckelbegrepp", " ly": " ljusår", " milestones of discovery": " milstolpar i upptäckternas historia", " million ly": " miljoner ljusår", " million yrs": " miljoner år", " press anywhere and drag in the direction you want to throw a planet, then release. The dotted line predicts its path. Too slow and it falls into the star, too fast and it escapes. Just right, and it orbits forever, the same balance that keeps Earth circling the Sun.": " tryck var som helst och dra åt det håll du vill kasta en planet, och släpp sedan. Den prickade linjen visar banan i förväg. För långsamt och den faller in i stjärnan, för snabbt och den försvinner. Precis lagom, och den kretsar för evigt, samma balans som håller jorden i bana runt solen.", " scale: each tick is 10× bigger than the last. Tap a creature to visit it.": " skala: varje steg är 10 gånger större än det förra. Tryck på en varelse för att besöka den.", " take to reach Earth?": " på sig att nå jorden?", " thousand ly": " tusen ljusår", " thousand yrs": " tusen år", " times wider than ": " gånger bredare än ", " usually found?": " oftast?", " years": " år", " · Question ": " · Fråga ", " · ✓ tried": " · ✓ testad", " is about ": " är ungefär ", ") takes about ": ") tar ungefär ", " pressing on every square centimetre (about the size of a fingernail).": " som trycker på varje kvadratcentimeter (ungefär en fingernagel stor).", " visited": " besökta", " lab": "labb", "/10. Come back tomorrow!": "/10. Kom tillbaka i morgon!", "/10. A new Daily Challenge appears tomorrow. You can still replay it for practice (no bonus).": "/10. En ny dagens utmaning kommer i morgon. Du kan ändå spela om den för att öva (utan bonus).", "10 m fall takes": "Fall från 10 m tar", "10 questions about the cosmos": "10 frågor om kosmos", "10 questions about the deep sea": "10 frågor om djuphavet", "10,935 m · The bottom": "10 935 m · Botten", "7 hands-on experiments": "7 praktiska experiment", "Abyss &amp; Cosmos": "Djup &amp; Kosmos", "Air balloon": "Luftballong", "All": "Alla", "Almost nothing but deep blue is left. A red animal here is effectively invisible.": "Nästan bara djupblått ljus finns kvar. Ett rött djur är i praktiken osynligt här.", "Also in the ": "Också i ", "Alvin's limit": "Alvins gräns", "Ambient sound": "Bakgrundsljud", "Andromeda": "Andromeda", "Animation": "Animation", "Ascent": "Uppstigningen", "Badge unlocked: ": "Märke upplåst: ", "Badges": "Märken", "Balloon volume": "Ballongens volym", "Belly light brightness: ": "Buklysets styrka: ", "Best score": "Bästa resultat", "Beyond the planets the Sun's influence fades. Only Voyager has gone this far.": "Bortom planeterna avtar solens inflytande. Bara Voyager har kommit så här långt.", "Bigger still": "Ännu större", "Blue fish": "Blå fisk", "Blue light left": "Blått ljus kvar", "Bottom": "Botten", "Calmer animations": "Lugnare animationer", "Camouflage match": "Kamouflage", "Car (100 km/h)": "Bil (100 km/h)", "Challenger Deep": "Challengerdjupet", "Clear": "Rensa", "Clear XP, stamps and badges": "Nollställ XP, stämplar och märken", "Collections": "Samlingar", "Creatures of the Deep": "Djupets varelser", "DEEP": "DJUP", "Daily Challenge": "Dagens utmaning", "Daily challenge & XP": "Dagens utmaning och XP", "Days visited": "Besöksdagar", "Deepest dive": "Djupaste dyket", "Deepest so far: ": "Djupast hittills: ", "Depth range": "Djupintervall", "Depth: ": "Djup: ", "Descent": "Nedstigningen", "Did you know?": "Visste du att?", "Distance": "Avstånd", "Distance (on our scale)": "Avstånd (på vår skala)", "Done": "Klar", "Done today: ": "Klar i dag: ", "Drag your finger through the water. Dinoflagellates flash blue when they're disturbed: it may startle predators, or light up whatever is eating them.": "Dra fingret genom vattnet. Dinoflagellater blixtrar blått när de störs: det kan skrämma rovdjur eller lysa upp den som försöker äta dem.", "Drop both balls from 10 m": "Släpp båda bollarna från 10 m", "Each round mixes questions from a hand-written bank with questions generated from the museum's exhibits, so no two rounds are the same.": "Varje omgång blandar handskrivna frågor med frågor som skapas från museets utställningar, så ingen omgång blir den andra lik.", "Earth": "Jorden", "Earth's orbit": "Jordens bana", "Edge": "Kanten", "Escape velocity": "Flykthastighet", "Escaped": "Försvunna", "Europa": "Europa", "Excellent work!": "Utmärkt jobbat!", "Exhibit of the day": "Dagens utställning", "Exhibits": "Utställningar", "Experiment with the forces that shape the deep sea and deep space. You earn 20 XP the first time you try each lab.": "Experimentera med krafterna som formar djuphavet och rymden. Du får 20 XP första gången du testar varje labb.", "Explore the museum": "Utforska museet", "Explorer's Passport": "Upptäckarens pass", "Facts reflect scientific understanding as of 2026. Depths, sizes and distances are typical or approximate values.": "Fakta speglar forskningsläget 2026. Djup, storlekar och avstånd är typiska eller ungefärliga värden.", "Farthest flight": "Längsta resan", "Farthest so far: ": "Längst hittills: ", "Favourite": "Favorit", "Five Centuries of Exploration": "Fem sekler av utforskande", "Flawless! You're a true explorer.": "Felfritt! Du är en riktig upptäcktsresande.", "Fly from the edge of space to 46.5 billion light-years away.": "Flyg från rymdens gräns till 46,5 miljarder ljusår bort.", "Foam cup": "Frigolitmugg", "From Copernicus to the Challenger Deep: how we learned what lies beneath and beyond.": "Från Kopernikus till Challengerdjupet: hur vi lärde oss vad som finns under och bortom.", "Fullscreen by default": "Helskärm som standard", "Galactic centre": "Galaxens centrum", "Galaxies & Beyond": "Galaxer och bortom", "Ganymede": "Ganymedes", "Generated ocean drones, sonar pings and cosmic pads": "Genererade havsdån, ekolodspip och kosmiska klanger", "Glossary": "Ordlista", "Good effort. Visit the exhibits to learn more.": "Bra försök. Besök utställningarna för att lära dig mer.", "Grain of sand": "Sandkorn", "Gravity": "Gravitation", "Green light left": "Grönt ljus kvar", "Green seaweed": "Grön tång", "Hands-on experiments": "Praktiska experiment", "How long would the trip take?": "Hur lång tid skulle resan ta?", "How to play:": "Så spelar du:", "Human diver": "Människa (dykare)", "I see you!": "Jag ser dig!", "In which zone is the ": "I vilken zon lever ", "Increase the reading size": "Större text att läsa", "Interstellar Space": "Interstellära rymden", "Into the stars": "Ut bland stjärnorna", "Jet airliner (900 km/h)": "Jetplan (900 km/h)", "Jump to a random exhibit": "Hoppa till en slumpvis utställning", "Jupiter": "Jupiter", "Kilometres": "Kilometer", "Labs": "Labb", "Labs tried": "Testade labb", "Larger text": "Större text", "Launch point": "Startpunkt", "Leaving our galaxy. Every smudge of light from here on is a galaxy of its own.": "Vi lämnar vår galax. Varje ljusfläck härifrån är en egen galax.", "Lengths on a ": "Längder på en ", "logarithmic": "logaritmisk", "Light": "Ljus", "Light from ": "Ljuset från ", "Light from beyond here hasn't had time to reach us. The Universe probably continues, but this sphere is everything we can ever see. The light you just passed left 13.8 billion years ago, when the cosmos began.": "Ljus från längre bort har inte hunnit nå oss. Universum fortsätter troligen, men den här sfären är allt vi någonsin kan se. Ljuset du just passerade sändes ut för 13,8 miljarder år sedan, när kosmos började.", "Light takes": "Ljuset tar", "Light travel time": "Ljusets restid", "Light travel": "Ljusets restid", "Light travels at 299,792 km/s, about 7.5 times around Earth in one second. Even so, the Universe is so vast that looking out into space means looking back in time.": "Ljuset färdas 299 792 km/s, ungefär 7,5 varv runt jorden på en sekund. Ändå är universum så enormt att en blick ut i rymden är en blick bakåt i tiden.", "Listen": "Lyssna", "Lobby": "Lobby", "Lost to the star": "Uppslukade av stjärnan", "Mars": "Mars", "Mars (avg.)": "Mars (medel)", "Mercury": "Merkurius", "Midnight Zone": "Midnattszonen", "Milestones of discovery": "Upptäckternas milstolpar", "Mixed Quiz": "Blandat quiz", "Monsters": "Monster", "Moon": "Månen", "Museum of Extremes": "Extremernas museum", "Near the surface, every colour is still visible.": "Nära ytan syns fortfarande alla färger.", "Nearest star": "Närmaste stjärnan", "Neptune": "Neptunus", "Neptune's orbit": "Neptunus bana", "Next creature ↓": "Nästa varelse ↓", "Next question": "Nästa fråga", "Next stop ↓": "Nästa stopp ↓", "No matching terms.": "Inga matchande begrepp.", "None": "Inget", "Not quite": "Inte riktigt", "Not visited": "Ej besökta", "Nothing here yet.": "Inget här ännu.", "Ocean": "Hav", "Ocean + Space": "Hav + rymd", "Ocean Collection": "Havssamlingen", "Ocean Quiz": "Havsquiz", "Ocean Stamps ": "Havsstämplar ", "Ocean lab": "Havslabb", "Ocean · ": "Hav · ", "Only green and blue light remain. Yellow is disappearing too.": "Bara grönt och blått ljus finns kvar. Även gult håller på att försvinna.", "Orange fins": "Orange fenor", "Our planet's neighbourhood: satellites, telescopes and the Moon.": "Vår planets grannskap: satelliter, teleskop och månen.", "PSI": "PSI", "Parker Solar Probe (record)": "Parker Solar Probe (rekord)", "Passport": "Pass", "Per cm²": "Per cm²", "Planet distances here are measured from the Sun. Each step down is a giant leap.": "Planetavstånden här mäts från solen. Varje steg nedåt är ett jättekliv.", "Planets": "Planeter", "Play again": "Spela igen", "Pluto": "Pluto", "Polaris": "Polstjärnan", "Practice anyway": "Öva ändå", "Predator says": "Rovdjuret säger", "Press and drag to launch a planet": "Tryck och dra för att skjuta ut en planet", "Pressure": "Tryck", "Pressure there": "Tryck där", "Progress reset": "Framstegen nollställda", "Proxima Centauri": "Proxima Centauri", "Question bank": "Frågebank", "Quiz": "Quiz", "Quiz Hall": "Quizhallen", "Quizzes": "Quiz", "Quizzes played": "Spelade quiz", "Ranks: ": "Ranger: ", "Re-enter fullscreen automatically when you tap": "Gå tillbaka till helskärm automatiskt när du trycker", "Read aloud": "Läs upp", "Read-aloud isn't supported in this browser.": "Uppläsning stöds inte i den här webbläsaren.", "Real time!": "Realtid!", "Red and orange are gone. Warm-coloured animals now look dark.": "Rött och orange är borta. Djur i varma färger ser nu mörka ut.", "Red fish": "Röd fisk", "Red is fading fast. The red fish already looks brownish-grey.": "Rött bleknar snabbt. Den röda fisken ser redan brungrå ut.", "Red light left": "Rött ljus kvar", "Reduce motion": "Minska rörelse", "Reset": "Nollställ", "Reset all progress? This can't be undone.": "Nollställa alla framsteg? Det går inte att ångra.", "Reset progress": "Nollställ framsteg", "Rifle bullet": "Gevärskula", "Roughly how long does light from ": "Ungefär hur lång tid tar ljuset från ", "Round": "Omgången", "Same 10 questions for everyone today · +50 bonus XP": "Samma 10 frågor för alla i dag · +50 XP i bonus", "Saturn": "Saturnus", "School bus": "Skolbuss", "Science Lab": "Vetenskapslabb", "Science Labs": "Vetenskapslabben", "Scientific name": "Vetenskapligt namn", "Score ": "Poäng ", "Scuba limit": "Sportdykargräns", "Scuba record": "Dykrekord", "See results": "Se resultatet", "Settings": "Inställningar", "Sgr A* event horizon": "Sgr A*:s händelsehorisont", "M87* event horizon": "M87*:s händelsehorisont", "Sink 10,935 m through five ocean zones to the Challenger Deep.": "Sjunk 10 935 m genom fem havszoner ner till Challengerdjupet.", "Sirius A": "Sirius A", "Size": "Storlek", "Small worlds": "Små världar", "Something's there…": "Något är där…", "Space": "Rymd", "Space Collection": "Rymdsamlingen", "Space Quiz": "Rymdquiz", "Space Stamps ": "Rymdstämplar ", "Space lab": "Rymdlabb", "Space · ": "Rymd · ", "Stamps, badges & rank": "Stämplar, märken och rang", "Star mass: ": "Stjärnans massa: ", "Stars, nebulae and our galaxy's black hole. Distances are now in light-years.": "Stjärnor, nebulosor och vår galax svarta hål. Avstånden anges nu i ljusår.", "Sun": "Solen", "Sunlight": "Solljus", "Surface": "Ytan", "Surprise me": "Överraska mig", "Switch to ": "Byt till ", "Take the Ocean quiz": "Gör havsquizet", "Take the Space quiz": "Gör rymdquizet", "Tap the Atolla jellyfish. Its spinning ‘burglar alarm’ can attract a bigger predator to eat its attacker.": "Tryck på atollamaneten. Dess snurrande ”tjuvlarm” kan locka dit ett större rovdjur som äter angriparen.", "Tap the jellyfish": "Tryck på maneten", "Temperature": "Temperatur", "Test your knowledge": "Testa dina kunskaper", "That's like ": "Det motsvarar ", "That's the ": "Det är ", "The ": "", "The Ascent": "Uppstigningen", "The Descent": "Nedstigningen", "The Edge of the Observable Universe": "Det observerbara universums kant", "The Milky Way": "Vintergatan", "The Solar System": "Solsystemet", "The Sun": "Solen", "The best of both worlds": "Det bästa från båda världarna", "The museum awaits. Explore the exhibits and try again!": "Museet väntar. Utforska utställningarna och försök igen!", "The planets": "Planeterna", "Time-lapse ×": "Snabbspolning ×", "Timeline": "Tidslinje", "Titan": "Titan", "Titanic": "Titanic", "Top rank reached": "Högsta rang uppnådd", "Trails: ": "Spår: ", "Trails: on": "Spår: på", "on": "på", "off": "av", "Two extremes, one museum. Dive to the bottom of the ocean, then fly to the edge of the observable universe.": "Två ytterligheter, ett museum. Dyk till havets botten och flyg sedan till kanten av det observerbara universum.", "Typically seen": "Ses oftast", "Uranus": "Uranus", "Venus": "Venus", "Violet starfish": "Lila sjöstjärna", "Voyager": "Voyager", "Voyager 1": "Voyager 1", "Voyager 1 trip": "Resa med Voyager 1", "Walking (5 km/h)": "Promenad (5 km/h)", "Welcome, ": "Välkommen, ", "Where did it go?": "Vart tog den vägen?", "Which exhibit is this? “": "Vilken utställning är detta? ”", "”": "”", "Which of these grows the largest?": "Vilken av dessa blir störst?", "Which of these is farthest from Earth?": "Vilken av dessa är längst från jorden?", "Which of these is usually found deepest?": "Vilken av dessa lever oftast djupast?", "Who can go here: ": "Vem kan ta sig hit: ", "Wing I · Descend": "Flygel I · Ner", "Wing I · Ocean": "Flygel I · Havet", "Wing II · Ascend": "Flygel II · Upp", "Wing II · Space": "Flygel II · Rymden", "With a torch, light only travels a short distance through water, so the true colours come back.": "Med en lampa färdas ljuset bara en kort sträcka genom vattnet, så de äkta färgerna kommer tillbaka.", "Wonders of the Cosmos": "Kosmos under", "Words of the deep & the cosmos": "Ord från djupet och kosmos", "Yellow stripe": "Gul rand", "You scored ": "Du fick ", "You're a predator looking up from below. Adjust the hatchetfish's belly lights to match the light from above. When they match, its silhouette disappears. Watch out: the light keeps changing.": "Du är ett rovdjur som tittar upp underifrån. Justera yxfiskens buklampor så att de matchar ljuset ovanifrån. När de matchar försvinner dess siluett. Se upp: ljuset ändras hela tiden.", "You're at the deepest known point on Earth, under about 1,100 atmospheres: roughly the weight of a small car on every square centimetre. Only a few dozen people have ever made it down here, though that's already more than the 12 who have walked on the Moon.": "Du är vid jordens djupaste kända punkt, under ungefär 1 100 atmosfärers tryck: ungefär en liten bils vikt på varje kvadratcentimeter. Bara några dussin människor har någonsin tagit sig hit, men det är ändå fler än de 12 som har gått på månen.", "Your journey": "Din resa", "Your jump height": "Din hopphöjd", "Your mass: ": "Din massa: ", "Your weight feels like": "Din vikt känns som", "Zoom out ": "Zooma ut ", "a 1-litre bottle of water": "en enliters vattenflaska", "a bowling ball": "ett bowlingklot", "a grand piano": "en flygel", "a large dog": "en stor hund", "a motorbike": "en motorcykel", "a small car": "en liten bil", "an adult person": "en vuxen människa", "atmospheric diving suits and military submarines.": "atmosfäriska dykdräkter och militära ubåtar.", "crewed research submersibles like Alvin, plus robotic ROVs.": "bemannade forskningsfarkoster som Alvin, samt fjärrstyrda robotar (ROV).", "only a handful of full-ocean-depth vehicles, like Limiting Factor and Fendouzhe.": "bara ett fåtal farkoster byggda för havets största djup, som Limiting Factor och Fendouzhe.", "recreational scuba divers.": "sportdykare.", "technical divers breathing special gas mixes.": "tekniska dykare som andas speciella gasblandningar.", "~46.5 billion light-years": "~46,5 miljarder ljusår", "× Earth": "× jorden", "…something bigger is coming": "…något större närmar sig", "☀️ Solar system": "☀️ Solsystem", "☄️ Comet": "☄️ Komet", "♥ Favourites": "♥ Favoriter", "✨ Binary stars": "✨ Dubbelstjärnor", "✨ Glowing waves": "✨ Lysande vågor", "🌊 Ocean": "🌊 Hav", "🐋 Ocean lengths": "🐋 Längder i havet", "🐟 Hide the fish": "🐟 Göm fisken", "🐟 Perfect camouflage! You kept the hatchetfish hidden.": "🐟 Perfekt kamouflage! Du höll yxfisken gömd.", "📅 Already done today!": "📅 Redan klar i dag!", "🔇 Sound off": "🔇 Ljud av", "🔊 Ambient sound on": "🔊 Bakgrundsljud på", "🔦 Dive torch: ": "🔦 Dyklampa: ", "🔦 Dive torch: off": "🔦 Dyklampa: av", "🚀 Space": "🚀 Rymd", "🚨 Burglar alarm": "🚨 Tjuvlarm", "🧪 New lab tried: +20 XP": "🧪 Nytt labb testat: +20 XP", "🪐 Cosmic sizes": "🪐 Kosmiska storlekar", "♥ Added to favourites": "♥ Tillagd bland favoriter", "Ocean quiz": "Havsquiz", "Space quiz": "Rymdquiz", "Mixed quiz": "Blandat quiz", "Search": "Sök i", "exhibits…": "utställningar…", "terms…": "begrepp…", "Language": "Språk", "Switch between English and Swedish": "Växla mellan engelska och svenska", "Abyss & Cosmos works offline and saves progress on this device only.": "Djup & Kosmos fungerar offline och sparar framsteg bara på den här enheten.", "Enter the Museum": "Gå in i museet", "Continue without fullscreen": "Fortsätt utan helskärm", "The Museum of Extremes": "Extremernas museum", "From 10,935 m below to 46.5 billion light-years above": "Från 10 935 m under till 46,5 miljarder ljusår ovanför", "Two extremes, one museum.": "Två ytterligheter, ett museum.", "Rank": "Rang", "Near Earth": "Nära jorden", "Nearest star ": "Närmaste stjärnan ", "Experiment": "Experiment", "Find it on the Descent": "Hitta den på Nedstigningen", "Ocean + Space lab": "Hav + rymd", "Gravity ": "Gravitation ", "Your weight": "Din vikt", "How to earn XP: visit an exhibit (+10), answer a quiz question correctly (+10, more on streaks), try a lab for the first time (+20), unlock a badge (+50).": "Så tjänar du XP: besök en utställning (+10), svara rätt på en quizfråga (+10, mer vid svit), testa ett labb första gången (+20), lås upp ett märke (+50).", "Correct!": "Rätt!", " Streak bonus +5": " Svitbonus +5", " streak": " i rad", "Light from beyond here": "Ljus härifrån", "Moons & small worlds": "Månar och små världar", "Surface ": "Ytan ", "Gases shrink under pressure (Boyle's law: double the pressure, halve the volume). Foam cups are full of tiny air bubbles, so deep-sea researchers send them down as souvenirs, and they come back permanently shrunk.": "Gaser krymper under tryck (Boyles lag: dubbla trycket, halva volymen). Frigolitmuggar är fulla av små luftbubblor, så djuphavsforskare skickar ner dem som souvenirer, och de kommer tillbaka permanent krympta.", "Water absorbs long wavelengths (red, orange) first and short ones (blue) last. That's why underwater photos look blue, and why so many deep-sea animals are red: in the deep, red looks black.": "Vatten absorberar långa våglängder (rött, orange) först och korta (blått) sist. Därför ser undervattensbilder blå ut, och därför är så många djuphavsdjur röda: i djupet ser rött svart ut.", "Your ": "Din ", "mass": "massa", "weight": "vikt", " (how much stuff you're made of) never changes, but your ": " (hur mycket du består av) ändras aldrig, men din ", " (the pull of gravity on you) does. Jump height assumes a 50 cm jump on Earth. The Sun has no solid surface, so its figure is just for fun.": " (gravitationens dragningskraft på dig) gör det. Hopphöjden utgår från ett hopp på 50 cm på jorden. Solen har ingen fast yta, så den siffran är bara på skoj.", "Abyss &amp; Cosmos works offline and saves progress on this device only.": "Djup &amp; Kosmos fungerar offline och sparar framsteg bara på den här enheten.", "ABYSS<br>&amp; COSMOS": "DJUP<br>&amp; KOSMOS", "English": "English", "Svenska": "Svenska"};
+const T=s=>LANG==="sv"&&Object.prototype.hasOwnProperty.call(SVUI,s)?SVUI[s]:s;
+const D=s=>LANG==="sv"?String(s).replace(/(\d)\.(\d)/g,"$1,$2"):String(s);
+const nf=(x,d)=>D(x.toFixed(d));
+const EN={ex:{},zones:ZONES.map(z=>[z.n,z.g,z.d]),regions:REGIONS.map(r=>r.n),omarks:OMARKS.map(m=>[m[1],m[2]]),smarks:SMARKS.map(m=>[m[1],m[2]]),
+  qb:QB.map(q=>q.slice()),timeline:TIMELINE.map(t=>[t[2],t[3]]),gloss:GLOSS.map(g=>g.slice()),labs:LABS.map(l=>[l.n,l.d]),badges:BADGES.map(b=>[b.n,b.d]),ranks:RANKS.map(r=>r[1])};
+EX.forEach(e=>{EN.ex[e.id]=e.w==="ocean"?[e.n,e.s,e.size,e.facts,e.dyk]:[e.n,e.s,e.stats,e.facts,e.dyk]});
+function applyLang(){
+  const sv=LANG==="sv";
+  EX.forEach(e=>{const v=(sv&&SV.ex[e.id])||EN.ex[e.id];if(e.w==="ocean"){e.n=v[0];e.s=v[1]||EN.ex[e.id][1];e.size=v[2];e.facts=v[3];e.dyk=v[4]}else{e.n=v[0];e.s=v[1];e.stats=v[2];e.facts=v[3];e.dyk=v[4]}});
+  ZONES.forEach((z,i)=>{const v=sv?SV.zones[z.id]:EN.zones[i];z.n=v[0];z.g=v[1];z.d=v[2]});
+  REGIONS.forEach((r,i)=>r.n=sv?SV.regions[r.id]:EN.regions[i]);
+  OMARKS.forEach((m,i)=>{const v=sv?SV.omarks[i]:EN.omarks[i];m[1]=v[0];m[2]=v[1]});
+  SMARKS.forEach((m,i)=>{const v=sv?SV.smarks[i]:EN.smarks[i];m[1]=v[0];m[2]=v[1]});
+  QB.forEach((q,i)=>{const v=sv?[q[0]].concat(SV.qb[i]):EN.qb[i];for(let k=1;k<7;k++)q[k]=v[k]});
+  TIMELINE.forEach((t,i)=>{const v=sv?SV.timeline[i]:EN.timeline[i];t[2]=v[0];t[3]=v[1]});
+  GLOSS.forEach((g,i)=>{const v=sv?SV.gloss[i]:[EN.gloss[i][0],EN.gloss[i][2]];g[0]=v[0];g[2]=v[1]});
+  LABS.forEach((l,i)=>{const v=sv?SV.labs[l.id]:EN.labs[i];l.n=v[0];l.d=v[1]});
+  BADGES.forEach((b,i)=>{const v=sv?SV.badges[b.id]:EN.badges[i];b.n=v[0];b.d=v[1]});
+  RANKS.forEach((r,i)=>r[1]=sv?SV.ranks[i]:EN.ranks[i]);
+  document.documentElement.lang=LANG;
+  document.title=sv?"Djup & Kosmos":"Abyss & Cosmos";
+  document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=T(el.dataset.t));
+  document.querySelectorAll("[data-ta]").forEach(el=>el.setAttribute("aria-label",T(el.dataset.ta)));
+  document.querySelectorAll(".langBtn").forEach(b=>{b.textContent=sv?"EN":"SV";b.setAttribute("aria-label",sv?"Switch to English":"Byt till svenska")});
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===LANG));
+}
+applyLang();
+</script>
+<script>
 /* ============================ UTIL ============================ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
-const fmt=n=>Math.round(n).toLocaleString("en-US");
+const fmt=n=>Math.round(n).toLocaleString(LANG==="sv"?"sv-SE":"en-US");
 const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
-function sci(n){if(n<1e6)return fmt(n);const [m,e]=n.toExponential(1).split("e");return m+" × 10"+String(+e).split("").map(c=>SUP[c]).join("")}
+function sci(n){return D(_sci(n))}
+function _sci(n){if(n<1e6)return fmt(n);const [m,e]=n.toExponential(1).split("e");return m+" × 10"+String(+e).split("").map(c=>SUP[c]).join("")}
 const AU_KM=1.496e8, LY_KM=9.461e12, C_KMS=299792.458;
-function fmtDist(km){
+function fmtDist(km){return D(_fmtDist(km))}
+function _fmtDist(km){
   if(km<1e7)return fmt(km)+" km";
-  if(km<4.7e12){const au=km/AU_KM;return (au<10?au.toFixed(2):au<1000?au.toFixed(1):fmt(au))+" AU"}
+  if(km<4.7e12){const au=km/AU_KM;return (au<10?au.toFixed(2):au<1000?au.toFixed(1):fmt(au))+T(" AU")}
   const ly=km/LY_KM;
-  if(ly<1e3)return (ly<10?ly.toFixed(2):fmt(ly))+" ly";
-  if(ly<1e6)return (ly/1e3).toFixed(ly<1e4?1:0)+" thousand ly";
-  if(ly<1e9)return (ly/1e6).toFixed(1)+" million ly";
-  return (ly/1e9).toFixed(1)+" billion ly";
+  if(ly<1e3)return (ly<10?ly.toFixed(2):fmt(ly))+T(" ly");
+  if(ly<1e6)return (ly/1e3).toFixed(ly<1e4?1:0)+T(" thousand ly");
+  if(ly<1e9)return (ly/1e6).toFixed(1)+T(" million ly");
+  return (ly/1e9).toFixed(1)+T(" billion ly");
 }
-function fmtDur(s){
+function fmtDur(s){return D(_fmtDur(s))}
+function _fmtDur(s){
   if(s<1)return s.toFixed(3)+" s";
   if(s<60)return s.toFixed(s<10?1:0)+" s";
   if(s<3600)return Math.floor(s/60)+" min "+Math.round(s%60)+" s";
   if(s<86400)return Math.floor(s/3600)+" h "+Math.round(s%3600/60)+" min";
-  const d=s/86400;if(d<365.25)return d.toFixed(d<10?1:0)+" days";
-  const y=d/365.25;if(y<1000)return y.toFixed(y<10?1:0)+" years";
-  if(y<1e6)return (y/1e3).toFixed(1)+" thousand yrs";
-  if(y<1e9)return (y/1e6).toFixed(1)+" million yrs";
-  return (y/1e9).toFixed(1)+" billion yrs";
+  const d=s/86400;if(d<365.25)return d.toFixed(d<10?1:0)+T(" days");
+  const y=d/365.25;if(y<1000)return y.toFixed(y<10?1:0)+T(" years");
+  if(y<1e6)return (y/1e3).toFixed(1)+T(" thousand yrs");
+  if(y<1e9)return (y/1e6).toFixed(1)+T(" million yrs");
+  return (y/1e9).toFixed(1)+T(" billion yrs");
 }
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const ICON={
@@ -1355,7 +1656,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function rankOf(xp){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++){if(xp>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}}return{name:r[1],min:r[0],next:n}}
 function updXP(){const r=rankOf(ST.xp);$("#xpLbl").innerHTML=`<span class="rk">${r.name} · </span>${fmt(ST.xp)} XP`}
 function addXP(n){ST.xp+=n;save();updXP()}
-function award(id){if(ST.badges[id])return;const b=BADGES.find(x=>x.id===id);if(!b)return;ST.badges[id]=Date.now();ST.xp+=50;save();updXP();toast(`<span class="medal">${b.i}</span><div><b>Badge unlocked: ${b.n}</b><br><span class="muted small">${b.d} · +50 XP</span></div>`);AUD.chime()}
+function award(id){if(ST.badges[id])return;const b=BADGES.find(x=>x.id===id);if(!b)return;ST.badges[id]=Date.now();ST.xp+=50;save();updXP();toast(`<span class="medal">${b.i}</span><div><b>${T("Badge unlocked: ")}${b.n}</b><br><span class="muted small">${b.d} · +50 XP</span></div>`);AUD.chime()}
 function markSeen(id){if(ST.seen[id])return;ST.seen[id]=Date.now();addXP(10);checkBadges()}
 function checkBadges(){
   const n=Object.keys(ST.seen).length;
@@ -1398,9 +1699,9 @@ const AUD={ctx:null,master:null,cur:null,mode:null,ping:null,
   ok(){this.tone(660,990)},bad(){this.tone(220,140,.25,"sawtooth",.06)},chime(){this.tone(880,1760,.4,"sine",.1);setTimeout(()=>this.tone(1320,2640,.4,"sine",.06),120)}
 };
 function speak(text,btn){
-  if(!("speechSynthesis" in window)){toast("Read-aloud isn't supported in this browser.");return}
+  if(!("speechSynthesis" in window)){toast(T("Read-aloud isn't supported in this browser."));return}
   const ss=window.speechSynthesis;if(ss.speaking){ss.cancel();btn&&btn.classList.remove("on");return}
-  const u=new SpeechSynthesisUtterance(text);u.rate=.98;u.onend=()=>btn&&btn.classList.remove("on");btn&&btn.classList.add("on");ss.speak(u);
+  const u=new SpeechSynthesisUtterance(text);u.rate=.98;u.lang=LANG==="sv"?"sv-SE":"en-US";u.onend=()=>btn&&btn.classList.remove("on");btn&&btn.classList.add("on");ss.speak(u);
 }
 
 /* ============================ FULLSCREEN ============================ */
@@ -1452,11 +1753,14 @@ const FX={cv:$("#fx"),mode:"lobby",depth:0,prog:0,scroll:0,t:0,run:true,
 const view=$("#view");let cleanup=null;
 const VIEWS={};
 const TABS=[["home","Lobby","home"],["dive","Descent","dive"],["ascent","Ascent","ascent"],["labs","Labs","labs"],["quiz","Quiz","quiz"]];
-$("#tabs").innerHTML=TABS.map(([r,n,i])=>`<button class="tab" data-r="${r}">${ic(i)}<span>${n}</span></button>`).join("");
+function renderTabs(){$("#tabs").innerHTML=TABS.map(([r,n,i])=>`<button class="tab" data-r="${r}">${ic(i)}<span>${LANG==="sv"&&{Descent:"Djupet",Ascent:"Rymden"}[n]||T(n)}</span></button>`).join("");const r=(location.hash.slice(1)||"home").split("/")[0];$$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.r===r||(r==="lab"&&t.dataset.r==="labs")))}
+renderTabs();
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go("#"+b.dataset.r)});
 function go(h){if(location.hash===h)render();else location.hash=h}
-function setTitle(main,eyebrow){$("#title").innerHTML=`<small>${eyebrow||"Museum of Extremes"}</small>${main}`}
+function setTitle(main,eyebrow){$("#title").innerHTML=`<small>${eyebrow||T("Museum of Extremes")}</small>${main}`}
 function setWorld(w){const app=$("#app");app.classList.remove("ocean","space");if(w)app.classList.add(w);document.body.classList.remove("ocean","space");if(w)document.body.classList.add(w)}
+function setLang(l){if(l!==LANG){LANG=l;ST.s.lang=l;save();applyLang();renderTabs();updXP();render()}applyLang();if($("#modal").classList.contains("show"))openSettings()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b){e.stopPropagation();setLang(b.dataset.lang)}});
 function render(){
   if(cleanup){try{cleanup()}catch(e){}cleanup=null}
   if(window.speechSynthesis)speechSynthesis.cancel();
@@ -1482,25 +1786,25 @@ function dailyPick(){return EX[hashStr("ex"+todayStr())%EX.length]}
 
 /* ============================ LOBBY ============================ */
 VIEWS.home=()=>{
-  setTitle("Abyss &amp; Cosmos");
+  setTitle(T("Abyss &amp; Cosmos"));
   const seen=Object.keys(ST.seen).length,r=rankOf(ST.xp),pct=r.next?(ST.xp-r.min)/(r.next[0]-r.min)*100:100,f=dailyPick();
-  const nav=[["#gallery/ocean","fish","Ocean Collection",`${OCEAN.length} creatures from 5 zones`,"ocean"],["#gallery/space","planet","Space Collection",`${SPACE.length} worlds, stars & galaxies`,"space"],
-    ["#labs","labs","Science Labs","7 hands-on experiments",""],["#quiz","quiz","Quiz Hall","Daily challenge & XP",""],["#timeline","clock","Timeline",`${TIMELINE.length} milestones of discovery`,""],["#glossary","book","Glossary",`${GLOSS.length} key terms`,""],["#passport","star","Passport","Stamps, badges & rank",""]];
+  const nav=[["#gallery/ocean","fish",T("Ocean Collection"),`${OCEAN.length}${T(" creatures from 5 zones")}`,"ocean"],["#gallery/space","planet",T("Space Collection"),`${SPACE.length}${T(" worlds, stars & galaxies")}`,"space"],
+    ["#labs","labs",T("Science Labs"),T("7 hands-on experiments"),""],["#quiz","quiz",T("Quiz Hall"),T("Daily challenge & XP"),""],["#timeline","clock",T("Timeline"),`${TIMELINE.length}${T(" milestones of discovery")}`,""],["#glossary","book",T("Glossary"),`${GLOSS.length}${T(" key terms")}`,""],["#passport","star",T("Passport"),T("Stamps, badges & rank"),""]];
   view.innerHTML=`<div class="wrap fade-in">
-  <section class="hero"><div class="eyebrow" style="color:#d9ccff">Welcome, ${r.name}</div><h1>ABYSS<br>&amp; COSMOS</h1>
-   <p class="tag">Two extremes, one museum. Dive to the bottom of the ocean, then fly to the edge of the observable universe.</p></section>
+  <section class="hero"><div class="eyebrow" style="color:#d9ccff">${T("Welcome, ")}${r.name}</div><h1>${T("ABYSS<br>&amp; COSMOS")}</h1>
+   <p class="tag">${T("Two extremes, one museum. Dive to the bottom of the ocean, then fly to the edge of the observable universe.")}</p></section>
   <div class="grid2" style="margin-top:14px">
-   <div class="card wing ocean" data-go="#dive"><div class="ic">${art(EXM.angler)}</div><div><div class="eyebrow">Wing I · Descend</div><h3>The Descent</h3><span class="muted small">Sink 10,935 m through five ocean zones to the Challenger Deep.</span>${ST.maxDepth?`<div class="small" style="color:var(--ocean);margin-top:4px">Deepest so far: ${fmt(ST.maxDepth)} m</div>`:""}</div></div>
-   <div class="card wing space" data-go="#ascent"><div class="ic">${art(EXM.saturn)}</div><div><div class="eyebrow">Wing II · Ascend</div><h3>The Ascent</h3><span class="muted small">Fly from the edge of space to 46.5 billion light-years away.</span>${ST.maxKm>100?`<div class="small" style="color:var(--space);margin-top:4px">Farthest so far: ${fmtDist(ST.maxKm)}</div>`:""}</div></div>
+   <div class="card wing ocean" data-go="#dive"><div class="ic">${art(EXM.angler)}</div><div><div class="eyebrow">${T("Wing I · Descend")}</div><h3>${T("The Descent")}</h3><span class="muted small">${T("Sink 10,935 m through five ocean zones to the Challenger Deep.")}</span>${ST.maxDepth?`<div class="small" style="color:var(--ocean);margin-top:4px">${T("Deepest so far: ")}${fmt(ST.maxDepth)} m</div>`:""}</div></div>
+   <div class="card wing space" data-go="#ascent"><div class="ic">${art(EXM.saturn)}</div><div><div class="eyebrow">${T("Wing II · Ascend")}</div><h3>${T("The Ascent")}</h3><span class="muted small">${T("Fly from the edge of space to 46.5 billion light-years away.")}</span>${ST.maxKm>100?`<div class="small" style="color:var(--space);margin-top:4px">${T("Farthest so far: ")}${fmtDist(ST.maxKm)}</div>`:""}</div></div>
   </div>
   <div class="card ${f.w}" style="margin-top:14px;display:flex;gap:14px;align-items:center;cursor:pointer" data-ex="${f.id}">
-   <div style="width:120px;height:90px;flex:none">${art(f)}</div><div><div class="eyebrow" style="color:var(--gold)">Exhibit of the day</div><h3 style="margin:2px 0">${f.n}</h3><span class="muted small">${f.dyk}</span></div></div>
-  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${r.name}</b><span class="muted small">${r.next?fmt(r.next[0]-ST.xp)+" XP to "+r.next[1]:"Top rank reached"}</span></div>
-   <div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div><div class="muted small">${seen}/${EX.length} exhibits visited · ${Object.keys(ST.badges).length}/${BADGES.length} badges</div></div>
-  <h2 style="margin-top:22px">Explore the museum</h2>
+   <div style="width:120px;height:90px;flex:none">${art(f)}</div><div><div class="eyebrow" style="color:var(--gold)">${T("Exhibit of the day")}</div><h3 style="margin:2px 0">${f.n}</h3><span class="muted small">${f.dyk}</span></div></div>
+  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${r.name}</b><span class="muted small">${r.next?fmt(r.next[0]-ST.xp)+T(" XP to ")+r.next[1]:T("Top rank reached")}</span></div>
+   <div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div><div class="muted small">${seen}/${EX.length}${T(" exhibits visited · ")}${Object.keys(ST.badges).length}/${BADGES.length} badges</div></div>
+  <h2 style="margin-top:22px">${T("Explore the museum")}</h2>
   <div class="grid">${nav.map(([h,i,n,d,w])=>`<div class="card nav-tile ${w}" data-go="${h}"><div class="ico">${ic(i)}</div><b>${n}</b><span>${d}</span></div>`).join("")}
-   <div class="card nav-tile" id="rnd"><div class="ico">${ic("dice")}</div><b>Surprise me</b><span>Jump to a random exhibit</span></div></div>
-  <p class="muted small" style="text-align:center;margin-top:26px">Facts reflect scientific understanding as of 2026. Depths, sizes and distances are typical or approximate values.</p>
+   <div class="card nav-tile" id="rnd"><div class="ico">${ic("dice")}</div><b>${T("Surprise me")}</b><span>${T("Jump to a random exhibit")}</span></div></div>
+  <p class="muted small" style="text-align:center;margin-top:26px">${T("Facts reflect scientific understanding as of 2026. Depths, sizes and distances are typical or approximate values.")}</p>
   </div>`;
   $("#rnd").onclick=()=>{const un=EX.filter(e=>!ST.seen[e.id]);const p=(un.length?un:EX);go("#ex/"+p[Math.floor(Math.random()*p.length)].id)};
   return{fx:"lobby"};
@@ -1509,16 +1813,16 @@ VIEWS.home=()=>{
 /* ============================ GALLERY ============================ */
 VIEWS.gallery=(w)=>{
   w=w==="space"?"space":"ocean";const list=w==="ocean"?OCEAN:SPACE;
-  setTitle(w==="ocean"?"Ocean Collection":"Space Collection","Collections");
-  const filters=[["all","All"]].concat(w==="ocean"?ZONES.map(z=>[z.id,z.n]):REGIONS.map(r=>[r.id,r.n])).concat([["fav","♥ Favourites"],["new","Not visited"]]);
+  setTitle(w==="ocean"?T("Ocean Collection"):T("Space Collection"),T("Collections"));
+  const filters=[["all",T("All")]].concat(w==="ocean"?ZONES.map(z=>[z.id,z.n]):REGIONS.map(r=>[r.id,r.n])).concat([["fav",T("♥ Favourites")],["new",T("Not visited")]]);
   let f="all",q="";
-  view.innerHTML=`<div class="wrap fade-in"><div class="eyebrow">${list.filter(e=>ST.seen[e.id]).length}/${list.length} visited</div><h1>${w==="ocean"?"Creatures of the Deep":"Wonders of the Cosmos"}</h1>
-   <div class="row" style="margin-bottom:10px"><button class="chip" data-go="#gallery/${w==="ocean"?"space":"ocean"}">Switch to ${w==="ocean"?"Space":"Ocean"} →</button></div>
-   <input class="search" id="q" placeholder="Search ${list.length} exhibits…" type="search">
+  view.innerHTML=`<div class="wrap fade-in"><div class="eyebrow">${list.filter(e=>ST.seen[e.id]).length}/${list.length}${T(" visited")}</div><h1>${w==="ocean"?T("Creatures of the Deep"):T("Wonders of the Cosmos")}</h1>
+   <div class="row" style="margin-bottom:10px"><button class="chip" data-go="#gallery/${w==="ocean"?"space":"ocean"}">${T("Switch to ")}${w==="ocean"?T("Space"):T("Ocean")} →</button></div>
+   <input class="search" id="q" placeholder="${T("Search")} ${list.length} ${T("exhibits…")}" type="search">
    <div class="chips" id="flt" style="margin-top:10px">${filters.map(([id,n])=>`<button class="chip ${id==="all"?"on":""}" data-f="${id}">${n}</button>`).join("")}</div>
    <div class="grid" id="gal"></div></div>`;
   const draw=()=>{const items=list.filter(e=>(f==="all"||(f==="fav"?ST.fav[e.id]:f==="new"?!ST.seen[e.id]:(e.zone===f||e.region===f)))&&(!q||(e.n+" "+e.s).toLowerCase().includes(q)));
-    $("#gal").innerHTML=items.length?items.map(tile).join(""):`<p class="muted">Nothing here yet.</p>`};
+    $("#gal").innerHTML=items.length?items.map(tile).join(""):`<p class="muted">${T("Nothing here yet.")}</p>`};
   $("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;f=b.dataset.f;$$("#flt .chip").forEach(c=>c.classList.toggle("on",c===b));draw()};
   $("#q").oninput=e=>{q=e.target.value.toLowerCase().trim();draw()};
   draw();return{world:w,fx:"plain-"+w};
@@ -1529,26 +1833,26 @@ VIEWS.ex=(id)=>{
   const e=EXM[id];if(!e){go("#home");return{}}
   markSeen(id);
   const list=e.w==="ocean"?OCEAN:SPACE,i=list.indexOf(e),prev=list[(i-1+list.length)%list.length],next=list[(i+1)%list.length];
-  setTitle(e.n,e.w==="ocean"?"Ocean · "+ZONES.find(z=>z.id===e.zone).n:"Space · "+REGIONS.find(r=>r.id===e.region).n);
+  setTitle(e.n,e.w==="ocean"?T("Ocean · ")+ZONES.find(z=>z.id===e.zone).n:T("Space · ")+REGIONS.find(r=>r.id===e.region).n);
   const z=e.w==="ocean"?ZONES.find(x=>x.id===e.zone):null;
-  const plaque=e.w==="ocean"?[["Scientific name",`<i>${e.s}</i>`],["Zone",z.n],["Typically seen",`~${fmt(e.at)} m`],["Depth range",e.range[0]===e.range[1]?"Surface":`${fmt(e.range[0])}–${fmt(e.range[1])} m`],["Size",e.size],["Pressure there",`~${fmt(1+e.at/10)} atm`]]
-    :e.stats.concat(e.id==="earth"?[]:[["Distance (on our scale)",fmtDist(e.km)],["Light travel time",fmtDur(e.km/C_KMS)]]);
+  const plaque=e.w==="ocean"?[[T("Scientific name"),`<i>${e.s}</i>`],["Zone",z.n],[T("Typically seen"),`~${fmt(e.at)} m`],[T("Depth range"),e.range[0]===e.range[1]?T("Surface"):`${fmt(e.range[0])}–${fmt(e.range[1])} m`],[T("Size"),e.size],[T("Pressure there"),`~${fmt(1+e.at/10)} atm`]]
+    :e.stats.concat(e.id==="earth"?[]:[[T("Distance (on our scale)"),fmtDist(e.km)],[T("Light travel time"),fmtDur(e.km/C_KMS)]]);
   const rel=list.filter(x=>x!==e&&(e.w==="ocean"?x.zone===e.zone:x.region===e.region)).slice(0,4);
-  const text=`${e.n}. ${e.s}. ${e.facts.join(" ")} Did you know? ${e.dyk}`;
+  const text=`${e.n}. ${e.s}. ${e.facts.join(" ")}${T(" Did you know? ")}${e.dyk}`;
   view.innerHTML=`<div class="wrap fade-in">
    <div class="case"><div class="inner">${art(e)}</div></div>
    <div class="row" style="justify-content:space-between;margin-top:14px"><span class="pill" style="color:${z?z.col:"var(--space)"}">${z?z.n:REGIONS.find(r=>r.id===e.region).n}</span>
-    <div class="row"><button class="btn" id="spk" aria-label="Read aloud">${ic("speak")}<span>Listen</span></button><button class="btn" id="fav" aria-label="Favourite">${ic("heart",ST.fav[id]?'style="fill:var(--rose);stroke:var(--rose)"':"")}</button></div></div>
+    <div class="row"><button class="btn" id="spk" aria-label="Read aloud">${ic("speak")}<span>${T("Listen")}</span></button><button class="btn" id="fav" aria-label="Favourite">${ic("heart",ST.fav[id]?'style="fill:var(--rose);stroke:var(--rose)"':"")}</button></div></div>
    <h1 style="margin-top:10px">${e.n}</h1><div class="muted">${e.w==="ocean"?`<i>${e.s}</i>`:e.s}</div>
    <div class="plaque">${plaque.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
    <ul class="facts">${e.facts.map((f,k)=>`<li><i>${k+1}</i><span>${f}</span></li>`).join("")}</ul>
-   <div class="dyk"><b>Did you know?</b>${e.dyk}</div>
-   <div class="row"><button class="btn pri" data-go="#${e.w==="ocean"?"dive":"ascent"}/${e.id}">${ic(e.w==="ocean"?"dive":"ascent")} Find it on the ${e.w==="ocean"?"Descent":"Ascent"}</button></div>
-   ${rel.length?`<h3 style="margin-top:24px">Also in the ${z?z.n:REGIONS.find(r=>r.id===e.region).n}</h3><div class="grid">${rel.map(tile).join("")}</div>`:""}
+   <div class="dyk"><b>${T("Did you know?")}</b>${e.dyk}</div>
+   <div class="row"><button class="btn pri" data-go="#${e.w==="ocean"?"dive":"ascent"}/${e.id}">${ic(e.w==="ocean"?"dive":"ascent")}${T(" Find it on the ")}${e.w==="ocean"?T("Descent"):T("Ascent")}</button></div>
+   ${rel.length?`<h3 style="margin-top:24px">${T("Also in the ")}${z?z.n:REGIONS.find(r=>r.id===e.region).n}</h3><div class="grid">${rel.map(tile).join("")}</div>`:""}
    <div class="row" style="justify-content:space-between;margin-top:20px"><button class="btn" data-ex="${prev.id}">${ic("prev")} ${prev.n}</button><button class="btn" data-ex="${next.id}">${next.n} ${ic("next")}</button></div>
   </div>`;
   $("#spk").onclick=ev=>speak(text,ev.currentTarget);
-  $("#fav").onclick=ev=>{ST.fav[id]=!ST.fav[id];save();ev.currentTarget.querySelector("svg").setAttribute("style",ST.fav[id]?"fill:var(--rose);stroke:var(--rose)":"");if(ST.fav[id])toast("♥ Added to favourites",1500);checkBadges()};
+  $("#fav").onclick=ev=>{ST.fav[id]=!ST.fav[id];save();ev.currentTarget.querySelector("svg").setAttribute("style",ST.fav[id]?"fill:var(--rose);stroke:var(--rose)":"");if(ST.fav[id])toast(T("♥ Added to favourites"),1500);checkBadges()};
   return{world:e.w,fx:"plain-"+e.w};
 };
 
@@ -1585,23 +1889,23 @@ function journeyView(cfg){
 function xcard(e,em){return `<button class="xcard" data-ex="${e.id}"><div class="pic">${art(e)}</div><div><em>${em}</em><b>${e.n}</b><span>${e.w==="ocean"?e.s:e.s}</span></div>${ST.seen[e.id]?'<span class="tick">✓</span>':""}</button>`}
 
 VIEWS.dive=(target)=>{
-  setTitle("The Descent","Wing I · Ocean");
+  setTitle(T("The Descent"),T("Wing I · Ocean"));
   const items=[];
   OCEAN.forEach(e=>items.push({v:e.at,type:"ex",h:112,html:xcard(e,"~"+fmt(e.at)+" m")}));
   OMARKS.forEach(([d,n,t])=>items.push({v:d,type:"mark",h:44,html:`<div><b>${fmt(d)} m · ${n}</b><br><span class="muted small">${t}</span></div><span class="ml"></span>`}));
   ZONES.forEach(z=>items.push({v:z.from+(z.from?0:.001),type:"zone",h:190,html:`<div class="eyebrow" style="color:${z.col}">${fmt(z.from)}–${fmt(z.to===11000?10935:z.to)} m · ${z.g}</div><h2 style="color:${z.col}">${z.n}</h2><p>${z.d}</p>`}));
-  items.push({v:10935,type:"end",h:360,html:`<div class="eyebrow" style="color:var(--rose)">10,935 m · The bottom</div><h2>Challenger Deep</h2><p class="muted">You're at the deepest known point on Earth, under about 1,100 atmospheres: roughly the weight of a small car on every square centimetre. Only a few dozen people have ever made it down here, though that's already more than the 12 who have walked on the Moon.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="toTop">${ic("up")} Return to the surface</button><button class="btn" data-go="#quiz/ocean">Take the Ocean quiz</button></div>`});
+  items.push({v:10935,type:"end",h:360,html:`<div class="eyebrow" style="color:var(--rose)">${T("10,935 m · The bottom")}</div><h2>${T("Challenger Deep")}</h2><p class="muted">${T("You're at the deepest known point on Earth, under about 1,100 atmospheres: roughly the weight of a small car on every square centimetre. Only a few dozen people have ever made it down here, though that's already more than the 12 who have walked on the Moon.")}</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="toTop">${ic("up")}${T(" Return to the surface")}</button><button class="btn" data-go="#quiz/ocean">${T("Take the Ocean quiz")}</button></div>`});
   const ruler=[];for(let d=100;d<=10900;d+=100)ruler.push({v:d,long:d%500===0,label:d%1000===0?fmt(d)+" m":""});
-  const hudHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="zone" id="hz">Sunlight Zone</div><div class="big" id="hd">0 m</div></div><button class="chip" id="hn" style="color:var(--gold)">Next creature ↓</button></div>
-   <div class="stats"><div><small>Pressure</small><b id="hp">1 atm</b></div><div><small>Temperature</small><b id="ht">22 °C</b></div><div><small>Sunlight</small><b id="hl">100%</b></div></div>
-   <div class="chips">${ZONES.map(z=>`<button class="chip" data-jump="${z.from+(z.from?0:.001)}" style="border-color:${z.col}55">${z.n.replace(" Zone","")}</button>`).join("")}<button class="chip" data-jump="10935">Bottom</button></div>`;
+  const hudHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="zone" id="hz">Sunlight Zone</div><div class="big" id="hd">0 m</div></div><button class="chip" id="hn" style="color:var(--gold)">${T("Next creature ↓")}</button></div>
+   <div class="stats"><div><small>${T("Pressure")}</small><b id="hp">1 atm</b></div><div><small>${T("Temperature")}</small><b id="ht">22 °C</b></div><div><small>${T("Sunlight")}</small><b id="hl">100%</b></div></div>
+   <div class="chips">${ZONES.map(z=>`<button class="chip" data-jump="${z.from+(z.from?0:.001)}" style="border-color:${z.col}55">${z.n.replace(" Zone","")}</button>`).join("")}<button class="chip" data-jump="10935">${T("Bottom")}</button></div>`;
   const TEMP=[[0,22],[100,18],[200,12],[500,7],[1000,4.5],[2000,3],[4000,1.8],[6000,1.5],[11000,2.4]];
   const temp=d=>{for(let i=1;i<TEMP.length;i++)if(d<=TEMP[i][0]){const t=(d-TEMP[i-1][0])/(TEMP[i][0]-TEMP[i-1][0]);return lerp(TEMP[i-1][1],TEMP[i][1],t)}return 2.4};
   let lastZ="";
   const jv=journeyView({key:"dive",w:"ocean",target,items,base:v=>300+v*1.0,log:false,tail:200,ruler,hudHTML,
     onValue(d){d=clamp(d,0,10935);FX.depth=d;$("#hd").textContent=fmt(d)+" m";const z=zoneOf(d);if(z.id!==lastZ){lastZ=z.id;$("#hz").textContent=z.n;$("#hz").style.color=z.col}
-      $("#hp").textContent=fmt(1+d/10)+" atm";$("#ht").textContent=temp(d).toFixed(1)+" °C";
-      const L=100*Math.pow(10,-d/100);$("#hl").textContent=d>=1000?"None":L>=1?L.toFixed(0)+"%":L>=.001?L.toPrecision(1)+"%":"≈ 0%";
+      $("#hp").textContent=fmt(1+d/10)+" atm";$("#ht").textContent=nf(temp(d),1)+" °C";
+      const L=100*Math.pow(10,-d/100);$("#hl").textContent=d>=1000?T("None"):L>=1?L.toFixed(0)+"%":L>=.001?D(L.toPrecision(1))+"%":"≈ 0%";
       if(d>ST.maxDepth+5){ST.maxDepth=Math.round(d);save();if(d>=1000)award("twilight");if(d>=4000)award("abyss");if(d>=10900)award("challenger")}}});
   $("#toTop").onclick=()=>view.scrollTo({top:0,behavior:"smooth"});
   $("#hn").onclick=()=>{const cur=FX.depth;const n=OCEAN.slice().sort((a,b)=>a.at-b.at).find(e=>e.at>cur+15);jv.jump(n?n.at:10935)};
@@ -1609,20 +1913,20 @@ VIEWS.dive=(target)=>{
 };
 
 VIEWS.ascent=(target)=>{
-  setTitle("The Ascent","Wing II · Space");
+  setTitle(T("The Ascent"),T("Wing II · Space"));
   const items=[];const total=Math.log10(4.4e23)-2;
-  SPACE.forEach(e=>items.push({v:e.km,type:"ex",h:112,html:xcard(e,e.id==="earth"?"Launch point":fmtDist(e.km))}));
+  SPACE.forEach(e=>items.push({v:e.km,type:"ex",h:112,html:xcard(e,e.id==="earth"?T("Launch point"):fmtDist(e.km))}));
   SMARKS.forEach(([k,n,t])=>items.push({v:k,type:"mark",h:44,html:`<div><b>${fmtDist(k)} · ${n}</b><br><span class="muted small">${t}</span></div><span class="ml"></span>`}));
-  [[100.0001,"Near Earth","Our planet's neighbourhood: satellites, telescopes and the Moon.","#7fd0ff"],[3e7,"The Solar System","Planet distances here are measured from the Sun. Each step down is a giant leap.","#ffd27a"],[1.2e10,"Interstellar Space","Beyond the planets the Sun's influence fades. Only Voyager has gone this far.","#b48cff"],[2.5e13,"The Milky Way","Stars, nebulae and our galaxy's black hole. Distances are now in light-years.","#ff9ad0"],[8e17,"Galaxies & Beyond","Leaving our galaxy. Every smudge of light from here on is a galaxy of its own.","#7fe7ff"]]
+  [[100.0001,T("Near Earth"),T("Our planet's neighbourhood: satellites, telescopes and the Moon."),"#7fd0ff"],[3e7,T("The Solar System"),T("Planet distances here are measured from the Sun. Each step down is a giant leap."),"#ffd27a"],[1.2e10,T("Interstellar Space"),T("Beyond the planets the Sun's influence fades. Only Voyager has gone this far."),"#b48cff"],[2.5e13,T("The Milky Way"),T("Stars, nebulae and our galaxy's black hole. Distances are now in light-years."),"#ff9ad0"],[8e17,T("Galaxies & Beyond"),T("Leaving our galaxy. Every smudge of light from here on is a galaxy of its own."),"#7fe7ff"]]
    .forEach(([v,n,d,c])=>items.push({v,type:"zone",h:180,html:`<div class="eyebrow" style="color:${c}">${fmtDist(v)}+</div><h2 style="color:${c}">${n}</h2><p>${d}</p>`}));
-  items.push({v:4.5e23,type:"end",h:360,html:`<div class="eyebrow" style="color:var(--gold)">~46.5 billion light-years</div><h2>The Edge of the Observable Universe</h2><p class="muted">Light from beyond here hasn't had time to reach us. The Universe probably continues, but this sphere is everything we can ever see. The light you just passed left 13.8 billion years ago, when the cosmos began.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="toTop">${ic("up")} Return to Earth</button><button class="btn" data-go="#quiz/space">Take the Space quiz</button></div>`});
+  items.push({v:4.5e23,type:"end",h:360,html:`<div class="eyebrow" style="color:var(--gold)">${T("~46.5 billion light-years")}</div><h2>${T("The Edge of the Observable Universe")}</h2><p class="muted">${T("Light from beyond here hasn't had time to reach us. The Universe probably continues, but this sphere is everything we can ever see. The light you just passed left 13.8 billion years ago, when the cosmos began.")}</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="toTop">${ic("up")}${T(" Return to Earth")}</button><button class="btn" data-go="#quiz/space">${T("Take the Space quiz")}</button></div>`});
   const ruler=[];for(let p=3;p<=23;p++)ruler.push({v:Math.pow(10,p),long:true,label:"10"+String(p).split("").map(c=>SUP[c]).join("")+" km"});
-  const hudHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="zone" id="hz" style="color:#7fd0ff">Near Earth</div><div class="big" id="hd">100 km</div></div><button class="chip" id="hn" style="color:var(--gold)">Next stop ↓</button></div>
-   <div class="stats"><div><small>Light takes</small><b id="hp">0.3 ms</b></div><div><small>Voyager 1 trip</small><b id="ht">6 s</b></div><div><small>Kilometres</small><b id="hl">100</b></div></div>
-   <div class="chips">${[["Moon",384400],["Sun",1.496e8],["Jupiter",7.785e8],["Pluto",5.906e9],["Voyager",2.59e10],["Nearest star",4e13],["Galactic centre",2.46e17],["Andromeda",2.4e19],["Edge",4.4e23]].map(([n,v])=>`<button class="chip" data-jump="${v}">${n}</button>`).join("")}</div>`;
+  const hudHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="zone" id="hz" style="color:#7fd0ff">${T("Near Earth")}</div><div class="big" id="hd">100 km</div></div><button class="chip" id="hn" style="color:var(--gold)">${T("Next stop ↓")}</button></div>
+   <div class="stats"><div><small>${T("Light takes")}</small><b id="hp">0.3 ms</b></div><div><small>${T("Voyager 1 trip")}</small><b id="ht">6 s</b></div><div><small>${T("Kilometres")}</small><b id="hl">100</b></div></div>
+   <div class="chips">${[[T("Moon"),384400],[T("Sun"),1.496e8],[T("Jupiter"),7.785e8],[T("Pluto"),5.906e9],[T("Voyager"),2.59e10],[T("Nearest star"),4e13],[T("Galactic centre"),2.46e17],[T("Andromeda"),2.4e19],[T("Edge"),4.4e23]].map(([n,v])=>`<button class="chip" data-jump="${v}">${n}</button>`).join("")}</div>`;
   const jv=journeyView({key:"ascent",w:"space",target,items,base:v=>300+(Math.log10(v)-2)*430,log:true,tail:200,ruler,hudHTML,
     onValue(km){km=clamp(km,100,4.4e23);FX.prog=(Math.log10(km)-2)/total;$("#hd").textContent=fmtDist(km);const r=REGIONS.find(x=>km<x.max);$("#hz").textContent=r.n;
-      $("#hp").textContent=km/C_KMS<1?(km/C_KMS*1000).toFixed(1)+" ms":fmtDur(km/C_KMS);$("#ht").textContent=fmtDur(km/17);$("#hl").textContent=sci(km);
+      $("#hp").textContent=km/C_KMS<1?nf(km/C_KMS*1000,1)+" ms":fmtDur(km/C_KMS);$("#ht").textContent=fmtDur(km/17);$("#hl").textContent=sci(km);
       if(km>ST.maxKm*1.02){ST.maxKm=km;save();if(km>=384400)award("moonshot");if(km>=2.59e10)award("interstellar");if(km>=2.4e19)award("intergal");if(km>=4.3e23)award("edge")}}});
   $("#toTop").onclick=()=>view.scrollTo({top:0,behavior:"smooth"});
   $("#hn").onclick=()=>{const cur=Math.pow(10,FX.prog*total+2);const n=SPACE.slice().sort((a,b)=>a.km-b.km).find(e=>e.km>cur*1.05);jv.jump(n?n.km:4.4e23)};
@@ -1631,38 +1935,38 @@ VIEWS.ascent=(target)=>{
 
 /* ============================ TIMELINE / GLOSSARY ============================ */
 VIEWS.timeline=()=>{
-  setTitle("Timeline","Milestones of discovery");award("historian");let f="all";
-  view.innerHTML=`<div class="wrap fade-in"><h1>Five Centuries of Exploration</h1><p class="muted">From Copernicus to the Challenger Deep: how we learned what lies beneath and beyond.</p>
-   <div class="chips" id="flt"><button class="chip on" data-f="all">All</button><button class="chip" data-f="ocean">🌊 Ocean</button><button class="chip" data-f="space">🚀 Space</button></div><div class="tl" id="tl"></div></div>`;
-  const draw=()=>{$("#tl").innerHTML=TIMELINE.filter(t=>f==="all"||t[1]===f).map(([y,w,n,d])=>`<div class="ev ${w} fade-in"><div class="card"><div class="row" style="justify-content:space-between"><span class="yr">${y}</span><span class="pill" style="color:var(--acc)">${w}</span></div><h3 style="margin:6px 0 2px">${n}</h3><span class="muted">${d}</span></div></div>`).join("")};
+  setTitle(T("Timeline"),T("Milestones of discovery"));award("historian");let f="all";
+  view.innerHTML=`<div class="wrap fade-in"><h1>${T("Five Centuries of Exploration")}</h1><p class="muted">${T("From Copernicus to the Challenger Deep: how we learned what lies beneath and beyond.")}</p>
+   <div class="chips" id="flt"><button class="chip on" data-f="all">${T("All")}</button><button class="chip" data-f="ocean">${T("🌊 Ocean")}</button><button class="chip" data-f="space">${T("🚀 Space")}</button></div><div class="tl" id="tl"></div></div>`;
+  const draw=()=>{$("#tl").innerHTML=TIMELINE.filter(t=>f==="all"||t[1]===f).map(([y,w,n,d])=>`<div class="ev ${w} fade-in"><div class="card"><div class="row" style="justify-content:space-between"><span class="yr">${y}</span><span class="pill" style="color:var(--acc)">${T(w==="ocean"?T("Ocean"):T("Space"))}</span></div><h3 style="margin:6px 0 2px">${n}</h3><span class="muted">${d}</span></div></div>`).join("")};
   $("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;f=b.dataset.f;$$("#flt .chip").forEach(c=>c.classList.toggle("on",c===b));draw()};
   draw();return{fx:"lobby"};
 };
 VIEWS.glossary=()=>{
-  setTitle("Glossary","Words of the deep & the cosmos");award("lexicon");let f="all",q="";
-  view.innerHTML=`<div class="wrap fade-in"><h1>Glossary</h1><input class="search" id="q" type="search" placeholder="Search ${GLOSS.length} terms…">
-   <div class="chips" id="flt" style="margin-top:10px"><button class="chip on" data-f="all">All</button><button class="chip" data-f="ocean">🌊 Ocean</button><button class="chip" data-f="space">🚀 Space</button></div><dl class="gl" id="gl"></dl></div>`;
+  setTitle(T("Glossary"),T("Words of the deep & the cosmos"));award("lexicon");let f="all",q="";
+  view.innerHTML=`<div class="wrap fade-in"><h1>${T("Glossary")}</h1><input class="search" id="q" type="search" placeholder="${T("Search")} ${GLOSS.length} ${T("terms…")}">
+   <div class="chips" id="flt" style="margin-top:10px"><button class="chip on" data-f="all">${T("All")}</button><button class="chip" data-f="ocean">${T("🌊 Ocean")}</button><button class="chip" data-f="space">${T("🚀 Space")}</button></div><dl class="gl" id="gl"></dl></div>`;
   const draw=()=>{const L=GLOSS.filter(g=>(f==="all"||g[1]===f)&&(!q||(g[0]+g[2]).toLowerCase().includes(q))).sort((a,b)=>a[0].localeCompare(b[0]));
-    $("#gl").innerHTML=L.length?L.map(([t,w,d])=>`<dt class="${w}"><span style="color:var(--acc)">●</span> ${t}</dt><dd>${d}</dd>`).join(""):`<p class="muted">No matching terms.</p>`};
+    $("#gl").innerHTML=L.length?L.map(([t,w,d])=>`<dt class="${w}"><span style="color:var(--acc)">●</span> ${t}</dt><dd>${d}</dd>`).join(""):`<p class="muted">${T("No matching terms.")}</p>`};
   $("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;f=b.dataset.f;$$("#flt .chip").forEach(c=>c.classList.toggle("on",c===b));draw()};
   $("#q").oninput=e=>{q=e.target.value.toLowerCase().trim();draw()};draw();return{fx:"lobby"};
 };
 
 /* ============================ PASSPORT ============================ */
 VIEWS.passport=()=>{
-  setTitle("Passport","Your journey");
+  setTitle(T("Passport"),T("Your journey"));
   const r=rankOf(ST.xp),pct=r.next?(ST.xp-r.min)/(r.next[0]-r.min)*100:100,seen=Object.keys(ST.seen).length;
-  const stats=[["Exhibits",`${seen}/${EX.length}`],["Deepest dive",fmt(ST.maxDepth)+" m"],["Farthest flight",fmtDist(ST.maxKm)],["Quizzes",ST.quizzes],["Best score",ST.best+"/10"],["Labs tried",`${Object.keys(ST.labs).length}/${LABS.length}`],["Days visited",ST.days.length],["Badges",`${Object.keys(ST.badges).length}/${BADGES.length}`]];
+  const stats=[[T("Exhibits"),`${seen}/${EX.length}`],[T("Deepest dive"),fmt(ST.maxDepth)+" m"],[T("Farthest flight"),fmtDist(ST.maxKm)],[T("Quizzes"),ST.quizzes],[T("Best score"),ST.best+"/10"],[T("Labs tried"),`${Object.keys(ST.labs).length}/${LABS.length}`],[T("Days visited"),ST.days.length],[T("Badges"),`${Object.keys(ST.badges).length}/${BADGES.length}`]];
   const stampGrid=l=>`<div class="stamps">${l.map(e=>`<div class="stamp ${e.w} ${ST.seen[e.id]?"":"no"}" data-ex="${e.id}" title="${e.n}">${art(e)}</div>`).join("")}</div>`;
   view.innerHTML=`<div class="wrap fade-in">
-   <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(62,230,214,.1),rgba(180,140,255,.12))"><div class="eyebrow">Explorer's Passport</div><h1 style="color:var(--gold)">${r.name}</h1>
-    <div class="bar" style="max-width:420px;margin:10px auto"><i style="width:${pct}%"></i></div><div class="muted small">${fmt(ST.xp)} XP${r.next?" · "+fmt(r.next[0]-ST.xp)+" XP to "+r.next[1]:""}</div>
-    <div class="muted small" style="margin-top:6px">Ranks: ${RANKS.map(x=>x[1]).join(" → ")}</div></div>
+   <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(62,230,214,.1),rgba(180,140,255,.12))"><div class="eyebrow">${T("Explorer's Passport")}</div><h1 style="color:var(--gold)">${r.name}</h1>
+    <div class="bar" style="max-width:420px;margin:10px auto"><i style="width:${pct}%"></i></div><div class="muted small">${fmt(ST.xp)} XP${r.next?" · "+fmt(r.next[0]-ST.xp)+T(" XP to ")+r.next[1]:""}</div>
+    <div class="muted small" style="margin-top:6px">${T("Ranks: ")}${RANKS.map(x=>x[1]).join(" → ")}</div></div>
    <div class="readout" style="margin-top:14px">${stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-   <h2 style="margin-top:22px">Badges</h2><div class="badges">${BADGES.map(b=>`<div class="badge ${ST.badges[b.id]?"":"locked"}"><div class="medal">${b.i}</div><b>${b.n}</b><span class="muted">${b.d}</span></div>`).join("")}</div>
-   <h2 style="margin-top:22px">Ocean Stamps <span class="muted small">${OCEAN.filter(e=>ST.seen[e.id]).length}/${OCEAN.length}</span></h2>${stampGrid(OCEAN)}
-   <h2 style="margin-top:22px">Space Stamps <span class="muted small">${SPACE.filter(e=>ST.seen[e.id]).length}/${SPACE.length}</span></h2>${stampGrid(SPACE)}
-   <p class="muted small" style="margin-top:20px">How to earn XP: visit an exhibit (+10), answer a quiz question correctly (+10, more on streaks), try a lab for the first time (+20), unlock a badge (+50).</p>
+   <h2 style="margin-top:22px">${T("Badges")}</h2><div class="badges">${BADGES.map(b=>`<div class="badge ${ST.badges[b.id]?"":"locked"}"><div class="medal">${b.i}</div><b>${b.n}</b><span class="muted">${b.d}</span></div>`).join("")}</div>
+   <h2 style="margin-top:22px">${T("Ocean Stamps ")}<span class="muted small">${OCEAN.filter(e=>ST.seen[e.id]).length}/${OCEAN.length}</span></h2>${stampGrid(OCEAN)}
+   <h2 style="margin-top:22px">${T("Space Stamps ")}<span class="muted small">${SPACE.filter(e=>ST.seen[e.id]).length}/${SPACE.length}</span></h2>${stampGrid(SPACE)}
+   <p class="muted small" style="margin-top:20px">${T("How to earn XP: visit an exhibit (+10), answer a quiz question correctly (+10, more on streaks), try a lab for the first time (+20), unlock a badge (+50).")}</p>
   </div>`;
   return{fx:"lobby"};
 };
@@ -1670,16 +1974,17 @@ VIEWS.passport=()=>{
 /* ============================ SETTINGS ============================ */
 function openSettings(){
   const row=(k,n,d)=>`<div class="set"><div><b>${n}</b><div class="muted small">${d}</div></div><button class="sw ${ST.s[k]?"on":""}" data-k="${k}" aria-label="${n}"></button></div>`;
-  modal(`<h2>Settings</h2>${row("fs","Fullscreen by default","Re-enter fullscreen automatically when you tap"+(fsSupported?"":" (not supported on this device: add to Home Screen instead)"))}${row("sound","Ambient sound","Generated ocean drones, sonar pings and cosmic pads")}${row("rm","Reduce motion","Calmer animations")}${row("big","Larger text","Increase the reading size")}
-   <div class="set"><div><b>Reset progress</b><div class="muted small">Clear XP, stamps and badges</div></div><button class="btn" id="rst" style="color:var(--bad)">Reset</button></div>
-   <p class="muted small">Abyss &amp; Cosmos works offline and saves progress on this device only.</p><button class="btn pri" style="width:100%" onclick="closeModal()">Done</button>`);
+  modal(`<h2>${T("Settings")}</h2>${row("fs",T("Fullscreen by default"),T("Re-enter fullscreen automatically when you tap")+(fsSupported?"":T(" (not supported on this device: add to Home Screen instead)")))}${row("sound",T("Ambient sound"),T("Generated ocean drones, sonar pings and cosmic pads"))}${row("rm",T("Reduce motion"),T("Calmer animations"))}${row("big",T("Larger text"),T("Increase the reading size"))}<div class="set"><div><b>${T("Language")}</b><div class="muted small">${T("Switch between English and Swedish")}</div></div><div class="row"><button class="chip ${LANG==="en"?"on":""}" data-lang="en">English</button><button class="chip ${LANG==="sv"?"on":""}" data-lang="sv">Svenska</button></div></div>
+   <div class="set"><div><b>${T("Reset progress")}</b><div class="muted small">${T("Clear XP, stamps and badges")}</div></div><button class="btn" id="rst" style="color:var(--bad)">${T("Reset")}</button></div>
+   <p class="muted small">${T("Abyss &amp; Cosmos works offline and saves progress on this device only.")}</p><button class="btn pri" style="width:100%" onclick="closeModal()">${T("Done")}</button>`);
   $$("#sheet .sw").forEach(b=>b.onclick=()=>{const k=b.dataset.k;ST.s[k]=!ST.s[k];save();b.classList.toggle("on",ST.s[k]);applySettings();if(k==="fs"){ST.s.fs?fsReq():fsExit()}if(k==="sound"){updSnd();render()}});
-  $("#rst").onclick=()=>{if(confirm("Reset all progress? This can't be undone.")){const s=ST.s;ST=defState();ST.s=s;save();updXP();closeModal();render();toast("Progress reset")}};
+  $("#rst").onclick=()=>{if(confirm(T("Reset all progress? This can't be undone."))){const s=ST.s;ST=defState();ST.s=s;save();updXP();closeModal();render();toast(T("Progress reset"))}};
 }
 function applySettings(){document.body.classList.toggle("rm",ST.s.rm);document.body.classList.toggle("big",ST.s.big)}
 function updSnd(){$("#sndBtn").classList.toggle("on",ST.s.sound);$("#sndWave").style.opacity=ST.s.sound?1:.2}
 $("#setBtn").onclick=openSettings;
-$("#sndBtn").onclick=()=>{ST.s.sound=!ST.s.sound;save();updSnd();if(ST.s.sound){AUD.init();AUD.set($("#app").classList.contains("ocean")?"ocean":"space")}else AUD.stop();toast(ST.s.sound?"🔊 Ambient sound on":"🔇 Sound off",1400)};
+$("#langBtn").onclick=()=>setLang(LANG==="sv"?"en":"sv");
+$("#sndBtn").onclick=()=>{ST.s.sound=!ST.s.sound;save();updSnd();if(ST.s.sound){AUD.init();AUD.set($("#app").classList.contains("ocean")?"ocean":"space")}else AUD.stop();toast(ST.s.sound?T("🔊 Ambient sound on"):T("🔇 Sound off"),1400)};
 $("#fsBtn").onclick=()=>{if(fsActive()){ST.s.fs=false;fsExit()}else{ST.s.fs=true;fsReq()}save()};
 </script>
 <script>
@@ -1694,17 +1999,17 @@ function animLoop(fn){let on=true,last=performance.now();const f=t=>{if(!on)retu
 const LAB={};
 
 VIEWS.labs=()=>{
-  setTitle("Science Labs","Hands-on experiments");
+  setTitle(T("Science Labs"),T("Hands-on experiments"));
   const pic={pressure:"snailfish",color:"loosejaw",biolum:"atolla",gravity:"moon",light:"sun",orbit:"saturn",scale:"betelgeuse"};
-  view.innerHTML=`<div class="wrap fade-in"><h1>Science Labs</h1><p class="muted">Experiment with the forces that shape the deep sea and deep space. You earn 20 XP the first time you try each lab.</p>
-   <div class="grid2">${LABS.map(l=>`<div class="card wing ${l.w==="both"?"":l.w}" data-go="#lab/${l.id}"><div class="ic">${art(EXM[pic[l.id]])}</div><div><div class="eyebrow">${l.w==="both"?"Ocean + Space":l.w==="ocean"?"Ocean lab":"Space lab"}${ST.labs[l.id]?" · ✓ tried":""}</div><h3>${l.n}</h3><span class="muted small">${l.d}</span></div></div>`).join("")}</div></div>`;
+  view.innerHTML=`<div class="wrap fade-in"><h1>${T("Science Labs")}</h1><p class="muted">${T("Experiment with the forces that shape the deep sea and deep space. You earn 20 XP the first time you try each lab.")}</p>
+   <div class="grid2">${LABS.map(l=>`<div class="card wing ${l.w==="both"?"":l.w}" data-go="#lab/${l.id}"><div class="ic">${art(EXM[pic[l.id]])}</div><div><div class="eyebrow">${l.w==="both"?T("Ocean + Space"):l.w==="ocean"?T("Ocean lab"):T("Space lab")}${ST.labs[l.id]?T(" · ✓ tried"):""}</div><h3>${l.n}</h3><span class="muted small">${l.d}</span></div></div>`).join("")}</div></div>`;
   return{fx:"lobby"};
 };
 VIEWS.lab=(id)=>{
   const l=LABS.find(x=>x.id===id);if(!l){go("#labs");return{}}
-  setTitle(l.n,"Science Lab");
-  if(!ST.labs[id]){ST.labs[id]=1;addXP(20);toast(`🧪 New lab tried: +20 XP`,1600);checkBadges()}
-  view.innerHTML=`<div class="wrap fade-in"><div class="eyebrow">${l.w==="both"?"Ocean + Space":l.w==="ocean"?"Ocean lab":"Space lab"}</div><h1>${l.n}</h1><p class="muted">${l.d}</p><div id="lab"></div></div>`;
+  setTitle(l.n,T("Science Lab"));
+  if(!ST.labs[id]){ST.labs[id]=1;addXP(20);toast(`${T("🧪 New lab tried: +20 XP")}`,1600);checkBadges()}
+  view.innerHTML=`<div class="wrap fade-in"><div class="eyebrow">${l.w==="both"?T("Ocean + Space"):l.w==="ocean"?T("Ocean lab"):T("Space lab")}</div><h1>${l.n}</h1><p class="muted">${l.d}</p><div id="lab"></div></div>`;
   const stop=LAB[id]($("#lab"));
   return{world:l.w==="both"?null:l.w,fx:l.w==="ocean"?"plain-ocean":l.w==="space"?"plain-space":"lobby",cleanup:stop};
 };
@@ -1712,21 +2017,21 @@ VIEWS.lab=(id)=>{
 /* ---- 1. Pressure ---- */
 LAB.pressure=(el)=>{
   el.innerHTML=`<div class="case" id="pscene" style="aspect-ratio:16/9;max-height:none"><svg viewBox="0 0 360 200" class="art" style="width:100%;height:100%">
-   <defs><radialGradient id="bal" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3c8"/><stop offset="1" stop-color="#d0315a"/></radialGradient></defs>
-   <text x="100" y="22" fill="#cfe" font-size="11" text-anchor="middle" font-family="Inter">Foam cup</text><text x="260" y="22" fill="#cfe" font-size="11" text-anchor="middle" font-family="Inter">Air balloon</text>
-   <g transform="translate(100 168)"><g id="cup"><path d="M-34 -100 L34 -100 L25 0 L-25 0Z" fill="#f6f4ee" stroke="#cfcac0"/><path d="M-30 -86 L30 -86" stroke="#d9d4ca"/><text x="0" y="-46" font-size="10" text-anchor="middle" fill="#6a7a8a" font-family="Inter">DEEP</text></g></g>
-   <line x1="260" y1="170" x2="260" y2="110" stroke="#ddd" stroke-width=".8"/><circle id="bal" cx="260" cy="100" r="44" fill="url(#bal)"/>
+   <defs><radialGradient id="balg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb3c8"/><stop offset="1" stop-color="#d0315a"/></radialGradient></defs>
+   <text x="100" y="22" fill="#cfe" font-size="11" text-anchor="middle" font-family="Inter">${T("Foam cup")}</text><text x="260" y="22" fill="#cfe" font-size="11" text-anchor="middle" font-family="Inter">${T("Air balloon")}</text>
+   <g transform="translate(100 168)"><g id="cup"><path d="M-34 -100 L34 -100 L25 0 L-25 0Z" fill="#f6f4ee" stroke="#cfcac0"/><path d="M-30 -86 L30 -86" stroke="#d9d4ca"/><text x="0" y="-46" font-size="10" text-anchor="middle" fill="#6a7a8a" font-family="Inter">${T("DEEP")}</text></g></g>
+   <line id="bstr" x1="260" y1="170" x2="260" y2="144" stroke="#ddd" stroke-width=".8"/><circle id="bal" cx="260" cy="100" r="44" fill="url(#balg)"/>
    <line x1="20" y1="170" x2="340" y2="170" stroke="#ffffff33"/></svg></div>
-   <div class="ctrl"><label>Depth: <b id="pd" style="color:var(--acc)">0 m</b><input type="range" id="pr" min="0" max="10935" step="5" value="0"></label>
-   <div class="chips">${[[0,"Surface"],[40,"Scuba limit"],[332,"Scuba record"],[1000,"Midnight Zone"],[3800,"Titanic"],[6500,"Alvin's limit"],[10935,"Challenger Deep"]].map(([d,n])=>`<button class="chip" data-d="${d}">${n}</button>`).join("")}</div>
-   <div class="readout"><div><small>Pressure</small><b id="pa">1 atm</b></div><div><small>PSI</small><b id="pp">15</b></div><div><small>Per cm²</small><b id="pk">1 kg</b></div><div><small>Balloon volume</small><b id="pv">100%</b></div></div>
+   <div class="ctrl"><label>${T("Depth: ")}<b id="pd" style="color:var(--acc)">0 m</b><input type="range" id="pr" min="0" max="10935" step="5" value="0"></label>
+   <div class="chips">${[[0,T("Surface")],[40,T("Scuba limit")],[332,T("Scuba record")],[1000,T("Midnight Zone")],[3800,T("Titanic")],[6500,T("Alvin's limit")],[10935,T("Challenger Deep")]].map(([d,n])=>`<button class="chip" data-d="${d}">${n}</button>`).join("")}</div>
+   <div class="readout"><div><small>${T("Pressure")}</small><b id="pa">1 atm</b></div><div><small>${T("PSI")}</small><b id="pp">15</b></div><div><small>${T("Per cm²")}</small><b id="pk">1 kg</b></div><div><small>${T("Balloon volume")}</small><b id="pv">100%</b></div></div>
    <div class="card"><b id="pc"></b><div class="muted small" id="ph" style="margin-top:6px"></div></div>
-   <p class="muted small">Gases shrink under pressure (Boyle's law: double the pressure, halve the volume). Foam cups are full of tiny air bubbles, so deep-sea researchers send them down as souvenirs, and they come back permanently shrunk.</p></div>`;
-  const upd=d=>{const atm=1+d/10,kg=atm*1.033;$("#pd").textContent=fmt(d)+" m";$("#pa").textContent=fmt(atm)+" atm";$("#pp").textContent=fmt(atm*14.7);$("#pk").textContent=fmt(kg)+" kg";$("#pv").textContent=(100/atm>=10?(100/atm).toFixed(0):(100/atm).toPrecision(2))+"%";
-    const s=1-.55*(1-Math.exp(-d/1500));$("#cup").setAttribute("transform",`scale(${s})`);$("#bal").setAttribute("r",(44*Math.pow(atm,-1/3)).toFixed(2));$("#bal").setAttribute("cy",170-60*Math.pow(atm,-1/3)-10);
-    const cmp=[[2,"a 1-litre bottle of water"],[10,"a bowling ball"],[40,"a large dog"],[100,"an adult person"],[300,"a motorbike"],[700,"a grand piano"],[1e9,"a small car"]].find(x=>kg<x[0])[1];
-    $("#pc").textContent=`That's like ${cmp} pressing on every square centimetre (about the size of a fingernail).`;
-    $("#ph").textContent="Who can go here: "+(d<=40?"recreational scuba divers.":d<=332?"technical divers breathing special gas mixes.":d<=700?"atmospheric diving suits and military submarines.":d<=6500?"crewed research submersibles like Alvin, plus robotic ROVs.":"only a handful of full-ocean-depth vehicles, like Limiting Factor and Fendouzhe.");
+   <p class="muted small">${T("Gases shrink under pressure (Boyle's law: double the pressure, halve the volume). Foam cups are full of tiny air bubbles, so deep-sea researchers send them down as souvenirs, and they come back permanently shrunk.")}</p></div>`;
+  const upd=d=>{const atm=1+d/10,kg=atm*1.033;$("#pd").textContent=fmt(d)+" m";$("#pa").textContent=fmt(atm)+" atm";$("#pp").textContent=fmt(atm*14.7);$("#pk").textContent=fmt(kg)+" kg";$("#pv").textContent=(100/atm>=10?(100/atm).toFixed(0):D((100/atm).toPrecision(2)))+"%";
+    const s=1-.55*(1-Math.exp(-d/1500));$("#cup").setAttribute("transform",`scale(${s})`);$("#bal").setAttribute("r",(44*Math.pow(atm,-1/3)).toFixed(2));{const br=44*Math.pow(atm,-1/3),cy=170-60*Math.pow(atm,-1/3)-10;$("#bal").setAttribute("cy",cy);$("#bstr").setAttribute("y2",cy+br)}
+    const cmp=[[2,T("a 1-litre bottle of water")],[10,T("a bowling ball")],[40,T("a large dog")],[100,T("an adult person")],[300,T("a motorbike")],[700,T("a grand piano")],[1e9,T("a small car")]].find(x=>kg<x[0])[1];
+    $("#pc").textContent=`${T("That's like ")}${cmp}${T(" pressing on every square centimetre (about the size of a fingernail).")}`;
+    $("#ph").textContent=T("Who can go here: ")+(d<=40?T("recreational scuba divers."):d<=332?T("technical divers breathing special gas mixes."):d<=700?T("atmospheric diving suits and military submarines."):d<=6500?T("crewed research submersibles like Alvin, plus robotic ROVs."):T("only a handful of full-ocean-depth vehicles, like Limiting Factor and Fendouzhe."));
     const col=FX.oceanCol(d);$("#pscene").style.background=`linear-gradient(rgb(${col.map(v=>Math.min(255,v*1.4)).join(",")}),rgb(${col.map(v=>v*.5).join(",")}))`};
   $("#pr").oninput=e=>upd(+e.target.value);
   $$(".chip[data-d]",el).forEach(b=>b.onclick=()=>{$("#pr").value=b.dataset.d;upd(+b.dataset.d)});upd(0);
@@ -1734,37 +2039,37 @@ LAB.pressure=(el)=>{
 
 /* ---- 2. Colour fade ---- */
 LAB.color=(el)=>{
-  const parts=[["fishR",[230,40,40],"Red fish"],["finO",[255,140,20],"Orange fins"],["strY",[255,225,40],"Yellow stripe"],["weed",[40,200,80],"Green seaweed"],["fishB",[40,120,255],"Blue fish"],["star",[160,60,220],"Violet starfish"]];
+  const parts=[["fishR",[230,40,40],T("Red fish")],["finO",[255,140,20],T("Orange fins")],["strY",[255,225,40],T("Yellow stripe")],["weed",[40,200,80],T("Green seaweed")],["fishB",[40,120,255],T("Blue fish")],["star",[160,60,220],T("Violet starfish")]];
   el.innerHTML=`<div class="case" id="cscene" style="aspect-ratio:16/9;max-height:none"><svg viewBox="0 0 360 200" class="art" style="width:100%;height:100%">
     <path id="weed" d="M40 200 C30 160 60 140 44 100 C40 80 56 70 52 50 M60 200 C70 170 50 140 70 110 M300 200 C290 150 320 130 306 90" stroke-width="7" fill="none" stroke-linecap="round"/>
     <path id="star" d="M290 186 l8 -18 l8 18 l-18 -11 l20 0Z"/>
     <g transform="translate(150 96)"><path id="finO" d="M-62 0 L-92 -24 L-84 0 L-92 24Z M-10 -34 Q10 -58 30 -34Z"/><path id="fishR" d="M-70 0 C-40 -44 40 -44 70 0 C40 44 -40 44 -70 0Z"/><path id="strY" d="M-20 -34 Q-10 0 -20 34 L-8 34 Q2 0 -8 -34Z"/><circle cx="44" cy="-8" r="7" fill="#fff"/><circle cx="46" cy="-8" r="3.5" fill="#000"/></g>
     <g transform="translate(272 54) scale(.55)"><path id="fishB" d="M-70 0 C-40 -44 40 -44 70 0 C40 44 -40 44 -70 0Z M-62 0 L-92 -24 L-84 0 L-92 24Z"/></g></svg></div>
-   <div class="ctrl"><label>Depth: <b id="cd" style="color:var(--acc)">0 m</b><input type="range" id="cr" min="0" max="200" step="1" value="0"></label>
-   <div class="row"><button class="btn" id="torch">🔦 Dive torch: off</button></div>
-   <div class="readout"><div><small>Red light left</small><b id="cR">100%</b></div><div><small>Green light left</small><b id="cG">100%</b></div><div><small>Blue light left</small><b id="cB">100%</b></div></div>
+   <div class="ctrl"><label>${T("Depth: ")}<b id="cd" style="color:var(--acc)">0 m</b><input type="range" id="cr" min="0" max="200" step="1" value="0"></label>
+   <div class="row"><button class="btn" id="torch">${T("🔦 Dive torch: off")}</button></div>
+   <div class="readout"><div><small>${T("Red light left")}</small><b id="cR">100%</b></div><div><small>${T("Green light left")}</small><b id="cG">100%</b></div><div><small>${T("Blue light left")}</small><b id="cB">100%</b></div></div>
    <div class="card"><span id="ctx"></span></div>
-   <p class="muted small">Water absorbs long wavelengths (red, orange) first and short ones (blue) last. That's why underwater photos look blue, and why so many deep-sea animals are red: in the deep, red looks black.</p></div>`;
+   <p class="muted small">${T("Water absorbs long wavelengths (red, orange) first and short ones (blue) last. That's why underwater photos look blue, and why so many deep-sea animals are red: in the deep, red looks black.")}</p></div>`;
   let torch=false;
-  const upd=()=>{const d=+$("#cr").value,p=torch?Math.min(d,2):d;const T=[Math.exp(-.35*p),Math.exp(-.065*p),Math.exp(-.025*p)];const amb=torch?1:Math.exp(-.012*d);
-    parts.forEach(([id,c])=>{const col=c.map((v,i)=>Math.round(v*T[i]*amb+(torch?0:[0,14,32][i]*(1-Math.exp(-d/25)))));const node=$("#"+id);if(id==="weed")node.setAttribute("stroke",`rgb(${col})`);else node.setAttribute("fill",`rgb(${col})`)});
+  const upd=()=>{const d=+$("#cr").value,p=torch?Math.min(d,2):d;const TR=[Math.exp(-.35*p),Math.exp(-.065*p),Math.exp(-.025*p)];const amb=torch?1:Math.exp(-.012*d);
+    parts.forEach(([id,c])=>{const col=c.map((v,i)=>Math.round(v*TR[i]*amb+(torch?0:[0,14,32][i]*(1-Math.exp(-d/25)))));const node=$("#"+id);if(id==="weed")node.setAttribute("stroke",`rgb(${col})`);else node.setAttribute("fill",`rgb(${col})`)});
     const w=FX.oceanCol(d);$("#cscene").style.background=`linear-gradient(rgb(${w.map(v=>Math.min(255,v*1.5)).join(",")}),rgb(${w.join(",")}))`;
-    $("#cd").textContent=d+" m";["R","G","B"].forEach((k,i)=>$("#c"+k).textContent=(Math.exp([-.35,-.065,-.025][i]*d)*100).toPrecision(2)+"%");
-    $("#ctx").textContent=torch?"With a torch, light only travels a short distance through water, so the true colours come back.":d<5?"Near the surface, every colour is still visible.":d<20?"Red is fading fast. The red fish already looks brownish-grey.":d<60?"Red and orange are gone. Warm-coloured animals now look dark.":d<120?"Only green and blue light remain. Yellow is disappearing too.":"Almost nothing but deep blue is left. A red animal here is effectively invisible."};
-  $("#cr").oninput=upd;$("#torch").onclick=e=>{torch=!torch;e.currentTarget.textContent="🔦 Dive torch: "+(torch?"on":"off");e.currentTarget.classList.toggle("pri",torch);upd()};upd();
+    $("#cd").textContent=d+" m";["R","G","B"].forEach((k,i)=>$("#c"+k).textContent=D((Math.exp([-.35,-.065,-.025][i]*d)*100).toPrecision(2))+"%");
+    $("#ctx").textContent=torch?T("With a torch, light only travels a short distance through water, so the true colours come back."):d<5?T("Near the surface, every colour is still visible."):d<20?T("Red is fading fast. The red fish already looks brownish-grey."):d<60?T("Red and orange are gone. Warm-coloured animals now look dark."):d<120?T("Only green and blue light remain. Yellow is disappearing too."):T("Almost nothing but deep blue is left. A red animal here is effectively invisible.")};
+  $("#cr").oninput=upd;$("#torch").onclick=e=>{torch=!torch;e.currentTarget.textContent=T("🔦 Dive torch: ")+T(torch?"on":"off");e.currentTarget.classList.toggle("pri",torch);upd()};upd();
 };
 
 /* ---- 3. Bioluminescence ---- */
 LAB.biolum=(el)=>{
-  el.innerHTML=`<div class="chips" id="bm"><button class="chip on" data-m="paint">✨ Glowing waves</button><button class="chip" data-m="hide">🐟 Hide the fish</button><button class="chip" data-m="alarm">🚨 Burglar alarm</button></div>
+  el.innerHTML=`<div class="chips" id="bm"><button class="chip on" data-m="paint">${T("✨ Glowing waves")}</button><button class="chip" data-m="hide">${T("🐟 Hide the fish")}</button><button class="chip" data-m="alarm">${T("🚨 Burglar alarm")}</button></div>
    <canvas class="lab-canvas" id="bc"></canvas><div class="ctrl" id="bctrl"></div><div class="card" style="margin-top:12px"><span id="btx" class="muted"></span></div>`;
   const K=canvasKit($("#bc"));let mode="paint",parts=[],plank=[],belly=0,bgL=.6,fishX=-80,alarm=0,flee=0,big=0,score=0;
   const r=rng(9);for(let i=0;i<140;i++)plank.push({x:r(),y:r(),f:0,p:r()*6});
-  const texts={paint:"Drag your finger through the water. Dinoflagellates flash blue when they're disturbed: it may startle predators, or light up whatever is eating them.",
-   hide:"You're a predator looking up from below. Adjust the hatchetfish's belly lights to match the light from above. When they match, its silhouette disappears. Watch out: the light keeps changing.",
-   alarm:"Tap the Atolla jellyfish. Its spinning ‘burglar alarm’ can attract a bigger predator to eat its attacker."};
+  const texts={paint:T("Drag your finger through the water. Dinoflagellates flash blue when they're disturbed: it may startle predators, or light up whatever is eating them."),
+   hide:T("You're a predator looking up from below. Adjust the hatchetfish's belly lights to match the light from above. When they match, its silhouette disappears. Watch out: the light keeps changing."),
+   alarm:T("Tap the Atolla jellyfish. Its spinning ‘burglar alarm’ can attract a bigger predator to eat its attacker.")};
   const setMode=m=>{mode=m;$$("#bm .chip").forEach(c=>c.classList.toggle("on",c.dataset.m===m));$("#btx").textContent=texts[m];
-    $("#bctrl").innerHTML=m==="hide"?`<label>Belly light brightness: <b id="bv" style="color:var(--acc)">0%</b><input type="range" id="bl" min="0" max="100" value="0"></label><div class="readout"><div><small>Camouflage match</small><b id="bs">0%</b></div><div><small>Predator says</small><b id="bp">I see you!</b></div></div>`:"";
+    $("#bctrl").innerHTML=m==="hide"?`<label>${T("Belly light brightness: ")}<b id="bv" style="color:var(--acc)">0%</b><input type="range" id="bl" min="0" max="100" value="0"></label><div class="readout"><div><small>${T("Camouflage match")}</small><b id="bs">0%</b></div><div><small>${T("Predator says")}</small><b id="bp">${T("I see you!")}</b></div></div>`:"";
     if(m==="hide"){$("#bl").oninput=e=>{belly=e.target.value/100;$("#bv").textContent=e.target.value+"%"}}};
   $("#bm").onclick=e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)};setMode("paint");
   let down=false;
@@ -1784,42 +2089,42 @@ LAB.biolum=(el)=>{
       fishX+=dt*60;if(fishX>W+100)fishX=-100;const fy=H*.5+Math.sin(t)*10,L=belly;const fc=x=>Math.round(x*bgL*L);
       c.save();c.translate(fishX,fy);c.fillStyle=`rgb(${fc(60)},${fc(140)},${fc(220)})`;c.beginPath();c.moveTo(-50,0);c.quadraticCurveTo(0,-36,50,-6);c.quadraticCurveTo(54,0,50,6);c.quadraticCurveTo(0,36,-50,0);c.fill();c.beginPath();c.moveTo(-46,0);c.lineTo(-74,-18);c.lineTo(-74,18);c.fill();
       for(let i=0;i<8;i++){c.fillStyle=`rgba(150,230,255,${L*.6})`;c.beginPath();c.arc(-30+i*9,10,2,0,7);c.fill()}c.restore();
-      const m=Math.max(0,100-Math.abs(L-bgL)/bgL*140);$("#bs").textContent=Math.round(m)+"%";$("#bp").textContent=m>85?"Where did it go?":m>60?"Something's there…":"I see you!";$("#bp").style.color=m>85?"var(--ok)":m>60?"var(--gold)":"var(--bad)";
-      if(m>85){score+=dt;if(score>6&&!ST.badges.__hidden){score=-999;toast("🐟 Perfect camouflage! You kept the hatchetfish hidden.",2200)}}else score=Math.max(0,score-dt);return}
+      const m=Math.max(0,100-Math.abs(L-bgL)/bgL*140);$("#bs").textContent=Math.round(m)+"%";$("#bp").textContent=m>85?T("Where did it go?"):m>60?T("Something's there…"):T("I see you!");$("#bp").style.color=m>85?"var(--ok)":m>60?"var(--gold)":"var(--bad)";
+      if(m>85){score+=dt;if(score>6&&!ST.badges.__hidden){score=-999;toast(T("🐟 Perfect camouflage! You kept the hatchetfish hidden."),2200)}}else score=Math.max(0,score-dt);return}
     if(mode==="alarm"){c.fillStyle="#010309";c.fillRect(0,0,W,H);const cx=W/2,cy=H/2;
       const pr=Math.max(0,1-flee);const px=cx-170+Math.min(60,t%10*20)-flee*200;c.fillStyle=`rgba(90,110,140,${.4*pr})`;c.beginPath();c.ellipse(px,cy+10,26,10,0,0,7);c.fill();
       if(alarm>0){alarm-=dt;flee=Math.min(1.5,flee+dt*.5);if(alarm<1.8)big=Math.min(1,big+dt)}else big=Math.max(0,big-dt*.5);
-      if(big>0){c.fillStyle=`rgba(255,230,160,${big*.8})`;c.beginPath();c.arc(W-70,cy-40,7,0,7);c.arc(W-40,cy-42,7,0,7);c.fill();c.fillStyle=`rgba(255,255,255,${big*.6})`;c.font="12px Inter";c.fillText("…something bigger is coming",W-210,cy-64)}
+      if(big>0){c.fillStyle=`rgba(255,230,160,${big*.8})`;c.beginPath();c.arc(W-70,cy-40,7,0,7);c.arc(W-40,cy-42,7,0,7);c.fill();c.fillStyle=`rgba(255,255,255,${big*.6})`;c.font="12px Inter";c.fillText(T("…something bigger is coming"),W-210,cy-64)}
       c.save();c.translate(cx,cy);c.fillStyle="#3a0610";c.beginPath();c.ellipse(0,0,64,26,0,0,7);c.fill();c.strokeStyle="#6a1020";c.stroke();
       for(let i=0;i<22;i++){const a=i/22*6.28;c.strokeStyle="rgba(120,20,40,.6)";c.beginPath();c.moveTo(Math.cos(a)*60,Math.sin(a)*22);c.quadraticCurveTo(Math.cos(a)*80,Math.sin(a)*30+30,Math.cos(a)*70,Math.sin(a)*24+70);c.stroke()}
       const n=16;for(let i=0;i<n;i++){const a=i/n*6.28;let on=.15;if(alarm>0){const ph=(t*7)%6.28;const da=Math.abs(((a-ph)%6.28+6.28)%6.28);on=da<1.2?1-da/1.2:.1}
         c.fillStyle=`rgba(60,160,255,${on})`;c.shadowColor="#3af";c.shadowBlur=on*20;c.beginPath();c.arc(Math.cos(a)*58,Math.sin(a)*21,4,0,7);c.fill()}
-      c.shadowBlur=0;c.restore();if(alarm<=0&&big<=0){c.fillStyle="rgba(255,255,255,.5)";c.font="13px Inter";c.textAlign="center";c.fillText("Tap the jellyfish",cx,cy+80);c.textAlign="start"}}
+      c.shadowBlur=0;c.restore();if(alarm<=0&&big<=0){c.fillStyle="rgba(255,255,255,.5)";c.font="13px Inter";c.textAlign="center";c.fillText(T("Tap the jellyfish"),cx,cy+80);c.textAlign="start"}}
   });
   return()=>{stop();K.stop()};
 };
 
 /* ---- 4. Gravity ---- */
 LAB.gravity=(el)=>{
-  const W=[["Moon",1.62,2.38],["Mercury",3.7,4.3],["Venus",8.87,10.4],["Earth",9.81,11.2],["Mars",3.71,5.03],["Ceres",.28,.51],["Jupiter",24.79,59.5],["Io",1.8,2.56],["Europa",1.31,2.03],["Saturn",10.44,35.5],["Titan",1.35,2.64],["Uranus",8.69,21.3],["Neptune",11.15,23.5],["Pluto",.62,1.21],["Sun",274,617.7]];
+  const W=[[T("Moon"),1.62,2.38],[T("Mercury"),3.7,4.3],[T("Venus"),8.87,10.4],[T("Earth"),9.81,11.2],[T("Mars"),3.71,5.03],["Ceres",.28,.51],[T("Jupiter"),24.79,59.5],["Io",1.8,2.56],[T("Europa"),1.31,2.03],[T("Saturn"),10.44,35.5],[T("Titan"),1.35,2.64],[T("Uranus"),8.69,21.3],[T("Neptune"),11.15,23.5],[T("Pluto"),.62,1.21],[T("Sun"),274,617.7]];
   let sel=W[4],mass=40,drop=null;
   el.innerHTML=`<div class="chips" id="gw">${W.map((w,i)=>`<button class="chip ${w===sel?"on":""}" data-i="${i}">${w[0]}</button>`).join("")}</div>
    <canvas class="lab-canvas" id="gc" style="height:min(46vh,380px)"></canvas>
-   <div class="ctrl"><div class="row"><button class="btn pri" id="gd">Drop both balls from 10 m</button></div>
-   <label>Your mass: <b id="gmv" style="color:var(--acc)">40 kg</b><input type="range" id="gm" min="10" max="150" value="40"></label>
-   <div class="readout"><div><small>Gravity</small><b id="g1"></b></div><div><small>Your weight feels like</small><b id="g2"></b></div><div><small>Your jump height</small><b id="g3"></b></div><div><small>10 m fall takes</small><b id="g4"></b></div><div><small>Escape velocity</small><b id="g5"></b></div></div>
-   <p class="muted small">Your <b>mass</b> (how much stuff you're made of) never changes, but your <b>weight</b> (the pull of gravity on you) does. Jump height assumes a 50 cm jump on Earth. The Sun has no solid surface, so its figure is just for fun.</p></div>`;
+   <div class="ctrl"><div class="row"><button class="btn pri" id="gd">${T("Drop both balls from 10 m")}</button></div>
+   <label>${T("Your mass: ")}<b id="gmv" style="color:var(--acc)">40 kg</b><input type="range" id="gm" min="10" max="150" value="40"></label>
+   <div class="readout"><div><small>${T("Gravity")}</small><b id="g1"></b></div><div><small>${T("Your weight feels like")}</small><b id="g2"></b></div><div><small>${T("Your jump height")}</small><b id="g3"></b></div><div><small>${T("10 m fall takes")}</small><b id="g4"></b></div><div><small>${T("Escape velocity")}</small><b id="g5"></b></div></div>
+   <p class="muted small">${T("Your ")}<b>${T("mass")}</b>${T(" (how much stuff you're made of) never changes, but your ")}<b>${T("weight")}</b>${T(" (the pull of gravity on you) does. Jump height assumes a 50 cm jump on Earth. The Sun has no solid surface, so its figure is just for fun.")}</p></div>`;
   const K=canvasKit($("#gc"));
-  const upd=()=>{const g=sel[1];$("#gmv").textContent=mass+" kg";$("#g1").textContent=(g/9.81).toFixed(2)+"× Earth";$("#g2").textContent=fmt(mass*g/9.81)+" kg";
-    const j=.5*9.81/g;$("#g3").textContent=j<1?Math.round(j*100)+" cm":j.toFixed(1)+" m";$("#g4").textContent=Math.sqrt(20/g).toFixed(2)+" s";$("#g5").textContent=sel[2]+" km/s"};
+  const upd=()=>{const g=sel[1];$("#gmv").textContent=mass+" kg";$("#g1").textContent=nf(g/9.81,2)+T("× Earth");$("#g2").textContent=fmt(mass*g/9.81)+" kg";
+    const j=.5*9.81/g;$("#g3").textContent=j<1?Math.round(j*100)+" cm":nf(j,1)+" m";$("#g4").textContent=nf(Math.sqrt(20/g),2)+" s";$("#g5").textContent=sel[2]+" km/s"};
   $("#gw").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;sel=W[+b.dataset.i];$$("#gw .chip").forEach(c=>c.classList.toggle("on",c===b));drop=null;upd()};
   $("#gm").oninput=e=>{mass=+e.target.value;upd()};
   $("#gd").onclick=()=>{drop={t:0}};upd();
-  const stop=animLoop(dt=>{const c=K.ctx,Wd=K.W,H=K.H;c.clearRect(0,0,Wd,H);const top=40,bot=H-30,cols=[["Earth",9.81,"#4fa3ff"],[sel[0],sel[1],"#ffd27a"]];
+  const stop=animLoop(dt=>{const c=K.ctx,Wd=K.W,H=K.H;c.clearRect(0,0,Wd,H);const top=40,bot=H-30,cols=[[T("Earth"),9.81,"#4fa3ff"],[sel[0],sel[1],"#ffd27a"]];
     if(drop)drop.t+=dt;
     cols.forEach(([n,g,col],i)=>{const x=Wd*(i?.7:.3);c.strokeStyle="rgba(255,255,255,.15)";c.beginPath();c.moveTo(x,top);c.lineTo(x,bot);c.stroke();
       c.fillStyle="rgba(255,255,255,.7)";c.font="600 13px Inter";c.textAlign="center";c.fillText(n,x,22);
-      let y=top,tt="";if(drop){const tf=Math.sqrt(20/g),tc=Math.min(drop.t,tf);y=top+(.5*g*tc*tc)/10*(bot-top);tt=tc.toFixed(2)+" s"+(drop.t>=tf?" ✓":"")}
+      let y=top,tt="";if(drop){const tf=Math.sqrt(20/g),tc=Math.min(drop.t,tf);y=top+(.5*g*tc*tc)/10*(bot-top);tt=nf(tc,2)+" s"+(drop.t>=tf?" ✓":"")}
       c.fillStyle=col;c.shadowColor=col;c.shadowBlur=14;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.shadowBlur=0;c.fillStyle="#cfe";c.fillText(tt,x+(i?-60:60),y+4);
       c.fillStyle="rgba(255,255,255,.25)";c.fillRect(x-40,bot+10,80,3)});
     c.textAlign="start";c.fillStyle="rgba(255,255,255,.4)";c.font="11px Inter";c.fillText("10 m",8,top+4);c.fillText("ground",8,bot+14)});
@@ -1828,23 +2133,23 @@ LAB.gravity=(el)=>{
 
 /* ---- 5. Speed of light ---- */
 LAB.light=(el)=>{
-  const D=[["Moon",384400],["Mars (avg.)",2.25e8],["Sun",1.496e8],["Jupiter",7.785e8],["Neptune",4.5e9],["Voyager 1",2.59e10],["Proxima Centauri",4.0e13],["Galactic centre",2.46e17],["Andromeda",2.4e19]].sort((a,b)=>a[1]-b[1]);
-  const SP=[["Light",C_KMS],["Parker Solar Probe (record)",192],["Voyager 1",17],["Rifle bullet",1],["Jet airliner (900 km/h)",.25],["Car (100 km/h)",100/3600],["Walking (5 km/h)",5/3600]];
+  const D=[[T("Moon"),384400],[T("Mars (avg.)"),2.25e8],[T("Sun"),1.496e8],[T("Jupiter"),7.785e8],[T("Neptune"),4.5e9],[T("Voyager 1"),2.59e10],[T("Proxima Centauri"),4.0e13],[T("Galactic centre"),2.46e17],[T("Andromeda"),2.4e19]].sort((a,b)=>a[1]-b[1]);
+  const SP=[[T("Light"),C_KMS],[T("Parker Solar Probe (record)"),192],[T("Voyager 1"),17],[T("Rifle bullet"),1],[T("Jet airliner (900 km/h)"),.25],[T("Car (100 km/h)"),100/3600],[T("Walking (5 km/h)"),5/3600]];
   let sel=D[0],t0=performance.now();
   el.innerHTML=`<div class="chips" id="ld">${D.map((d,i)=>`<button class="chip ${i?"":"on"}" data-i="${i}">${d[0]}</button>`).join("")}</div>
    <canvas class="lab-canvas" id="lc" style="height:min(34vh,260px)"></canvas>
-   <div class="readout" style="margin-top:12px"><div><small>Distance</small><b id="l1"></b></div><div><small>Light travel time</small><b id="l2"></b></div><div><small>Animation</small><b id="l3"></b></div></div>
-   <h3 style="margin-top:18px">How long would the trip take?</h3><table class="tt" id="lt"></table>
-   <p class="muted small">Light travels at 299,792 km/s, about 7.5 times around Earth in one second. Even so, the Universe is so vast that looking out into space means looking back in time.</p>`;
+   <div class="readout" style="margin-top:12px"><div><small>${T("Distance")}</small><b id="l1"></b></div><div><small>${T("Light travel time")}</small><b id="l2"></b></div><div><small>${T("Animation")}</small><b id="l3"></b></div></div>
+   <h3 style="margin-top:18px">${T("How long would the trip take?")}</h3><table class="tt" id="lt"></table>
+   <p class="muted small">${T("Light travels at 299,792 km/s, about 7.5 times around Earth in one second. Even so, the Universe is so vast that looking out into space means looking back in time.")}</p>`;
   const K=canvasKit($("#lc"));
-  const upd=()=>{const lt=sel[1]/C_KMS;$("#l1").textContent=fmtDist(sel[1]);$("#l2").textContent=fmtDur(lt);$("#l3").textContent=lt<=12?"Real time!":"Time-lapse ×"+sci(Math.round(lt/6)).replace(/\.0 ×/," ×");
+  const upd=()=>{const lt=sel[1]/C_KMS;$("#l1").textContent=fmtDist(sel[1]);$("#l2").textContent=fmtDur(lt);$("#l3").textContent=lt<=6?T("Real time!"):T("Time-lapse ×")+sci(Math.round(lt/6)).replace(/\.0 ×/," ×");
     $("#lt").innerHTML=SP.map(([n,v])=>`<tr><td>${n}</td><td>${fmtDur(sel[1]/v)}</td></tr>`).join("");t0=performance.now()};
   $("#ld").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;sel=D[+b.dataset.i];$$("#ld .chip").forEach(c=>c.classList.toggle("on",c===b));upd()};upd();
   const stop=animLoop(()=>{const c=K.ctx,W=K.W,H=K.H;c.clearRect(0,0,W,H);const lt=sel[1]/C_KMS,dur=Math.min(lt,6)*1000,cyc=dur+1200,el2=(performance.now()-t0)%cyc,p=Math.min(1,el2/dur);
     const x0=50,x1=W-50,y=H/2;c.strokeStyle="rgba(255,255,255,.12)";c.setLineDash([4,6]);c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();c.setLineDash([]);
     c.fillStyle="#2a7fd4";c.beginPath();c.arc(x0,y,16,0,7);c.fill();c.fillStyle="#3fae6a";c.beginPath();c.arc(x0-4,y-4,6,0,7);c.fill();
     c.fillStyle="#ffd27a";c.shadowColor="#ffd27a";c.shadowBlur=14;c.beginPath();c.arc(x1,y,12,0,7);c.fill();c.shadowBlur=0;
-    c.fillStyle="#fff";c.font="600 12px Inter";c.textAlign="center";c.fillText("Earth",x0,y+34);c.fillText(sel[0],x1-10,y+34);
+    c.fillStyle="#fff";c.font="600 12px Inter";c.textAlign="center";c.fillText(T("Earth"),x0,y+34);c.fillText(sel[0],x1-10,y+34);
     const px=lerp(x0+16,x1-12,p);const g=c.createLinearGradient(px-80,0,px,0);g.addColorStop(0,"rgba(255,255,200,0)");g.addColorStop(1,"rgba(255,255,220,.9)");c.fillStyle=g;c.fillRect(px-80,y-2,80,4);
     c.fillStyle="#fff";c.shadowColor="#fff";c.shadowBlur=18;c.beginPath();c.arc(px,y,5,0,7);c.fill();c.shadowBlur=0;
     c.fillStyle="#cfe";c.fillText(fmtDur(Math.max(.0001,p*lt)),W/2,30);c.textAlign="start"});
@@ -1854,10 +2159,10 @@ LAB.light=(el)=>{
 /* ---- 6. Orbit sandbox ---- */
 LAB.orbit=(el)=>{
   el.innerHTML=`<canvas class="lab-canvas" id="oc" style="height:min(60vh,520px)"></canvas>
-   <div class="ctrl"><div class="row"><button class="btn" data-p="solar">☀️ Solar system</button><button class="btn" data-p="comet">☄️ Comet</button><button class="btn" data-p="binary">✨ Binary stars</button><button class="btn" id="otr">Trails: on</button><button class="btn" id="ocl">Clear</button></div>
-   <label>Star mass: <b id="omv" style="color:var(--acc)">1.0×</b><input type="range" id="om" min="0.4" max="2.5" step="0.1" value="1"></label>
-   <div class="readout"><div><small>Planets</small><b id="o1">0</b></div><div><small>Stable (10 s+)</small><b id="o2">0</b></div><div><small>Lost to the star</small><b id="o3">0</b></div><div><small>Escaped</small><b id="o4">0</b></div></div>
-   <p class="muted small"><b>How to play:</b> press anywhere and drag in the direction you want to throw a planet, then release. The dotted line predicts its path. Too slow and it falls into the star, too fast and it escapes. Just right, and it orbits forever, the same balance that keeps Earth circling the Sun.</p></div>`;
+   <div class="ctrl"><div class="row"><button class="btn" data-p="solar">${T("☀️ Solar system")}</button><button class="btn" data-p="comet">${T("☄️ Comet")}</button><button class="btn" data-p="binary">${T("✨ Binary stars")}</button><button class="btn" id="otr">${T("Trails: on")}</button><button class="btn" id="ocl">${T("Clear")}</button></div>
+   <label>${T("Star mass: ")}<b id="omv" style="color:var(--acc)">1.0×</b><input type="range" id="om" min="0.4" max="2.5" step="0.1" value="1"></label>
+   <div class="readout"><div><small>${T("Planets")}</small><b id="o1">0</b></div><div><small>Stable (10 s+)</small><b id="o2">0</b></div><div><small>${T("Lost to the star")}</small><b id="o3">0</b></div><div><small>${T("Escaped")}</small><b id="o4">0</b></div></div>
+   <p class="muted small"><b>${T("How to play:")}</b>${T(" press anywhere and drag in the direction you want to throw a planet, then release. The dotted line predicts its path. Too slow and it falls into the star, too fast and it escapes. Just right, and it orbits forever, the same balance that keeps Earth circling the Sun.")}</p></div>`;
   const K=canvasKit($("#oc"));let GM=2.2e6,stars=[],pl=[],trails=true,drag=null,lost=0,esc=0,hue=0;
   const reset=()=>{stars=[{x:K.W/2,y:K.H/2,vx:0,vy:0,m:1,r:16,fixed:true}];pl=[]};reset();
   const acc=(x,y,self)=>{let ax=0,ay=0;for(const s of stars){if(s===self)continue;const dx=s.x-x,dy=s.y-y,d2=dx*dx+dy*dy+80,d=Math.sqrt(d2),f=GM*s.m/d2;ax+=f*dx/d;ay+=f*dy/d}return[ax,ay]};
@@ -1867,8 +2172,8 @@ LAB.orbit=(el)=>{
     if(p==="comet"){const r=R*.45,v=Math.sqrt(GM/r)*.45;add(cx+r,cy,0,v);[.15,.25].forEach(f=>{const r2=R*f,v2=Math.sqrt(GM/r2);add(cx-r2,cy,0,-v2)})}
     if(p==="binary"){const d=R*.07,v=Math.sqrt(GM*.5/(4*d))*1.0;stars=[{x:cx-d,y:cy,vx:0,vy:-v,m:.5,r:11},{x:cx+d,y:cy,vx:0,vy:v,m:.5,r:11}];[.3,.42].forEach(f=>{const r=R*f,v2=Math.sqrt(GM/r);add(cx+r,cy,0,v2)})}};
   $$("[data-p]",el).forEach(b=>b.onclick=()=>preset(b.dataset.p));
-  $("#ocl").onclick=()=>{reset();lost=esc=0};$("#otr").onclick=e=>{trails=!trails;e.currentTarget.textContent="Trails: "+(trails?"on":"off")};
-  $("#om").oninput=e=>{GM=2.2e6*e.target.value;$("#omv").textContent=(+e.target.value).toFixed(1)+"×"};
+  $("#ocl").onclick=()=>{reset();lost=esc=0};$("#otr").onclick=e=>{trails=!trails;e.currentTarget.textContent=T("Trails: ")+T(trails?"on":"off")};
+  $("#om").oninput=e=>{GM=2.2e6*e.target.value;$("#omv").textContent=nf(+e.target.value,1)+"×"};
   const cv=$("#oc");
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=K.pt(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y}};
   cv.onpointermove=e=>{if(drag){const p=K.pt(e);drag.x=p.x;drag.y=p.y}};
@@ -1884,7 +2189,7 @@ LAB.orbit=(el)=>{
       c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
     if(drag){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(drag.x0,drag.y0);c.lineTo(drag.x,drag.y);c.stroke();c.fillStyle="#7fe7ff";c.beginPath();c.arc(drag.x0,drag.y0,5,0,7);c.fill();
       let x=drag.x0,y=drag.y0,vx=(drag.x-drag.x0)*1.6,vy=(drag.y-drag.y0)*1.6;c.fillStyle="rgba(127,231,255,.6)";for(let i=0;i<500;i++){const[ax,ay]=acc(x,y);vx+=ax*.004;vy+=ay*.004;x+=vx*.004;y+=vy*.004;if(i%8===0){c.fillRect(x,y,1.6,1.6)}if(stars.some(s=>Math.hypot(s.x-x,s.y-y)<s.r))break}}
-    else if(!pl.length){c.fillStyle="rgba(255,255,255,.55)";c.font="14px Inter";c.textAlign="center";c.fillText("Press and drag to launch a planet",W/2,H-24);c.textAlign="start"}
+    else if(!pl.length){c.fillStyle="rgba(255,255,255,.55)";c.font="14px Inter";c.textAlign="center";c.fillText(T("Press and drag to launch a planet"),W/2,H-24);c.textAlign="start"}
     const stable=pl.filter(p=>p.age>10).length;if(stable>maxStable)maxStable=stable;$("#o1").textContent=pl.length;$("#o2").textContent=stable;$("#o3").textContent=lost;$("#o4").textContent=esc;
     if(pl.filter(p=>p.age>5).length>=5)award("orbiter")});
   return()=>{stop();K.stop()};
@@ -1892,17 +2197,17 @@ LAB.orbit=(el)=>{
 
 /* ---- 7. Size lineup ---- */
 LAB.scale=(el)=>{
-  const SETS=[["Small worlds",[["Ceres",940,"#8d8a86"],["Pluto",2377,"#e3c9ac"],["Moon",3474,"#c9c6bf"],["Mercury",4879,"#a19b94"],["Ganymede",5268,"#a89b8a"],["Mars",6779,"#d0603a"],["Earth",12742,"#2a7fd4"]]],
-   ["The planets",[["Earth",12742,"#2a7fd4"],["Neptune",49244,"#4f7ff0"],["Uranus",50724,"#b5eef2"],["Saturn",116460,"#ead7a4"],["Jupiter",139820,"#e0bf97"]]],
-   ["Into the stars",[["Jupiter",139820,"#e0bf97"],["Proxima Centauri",214000,"#ff7a4a"],["The Sun",1392700,"#ffc640"],["Sirius A",2.38e6,"#cfe6ff"]]],
-   ["Bigger still",[["The Sun",1392700,"#ffc640"],["Sirius A",2.38e6,"#cfe6ff"],["Sgr A* event horizon",2.4e7,"#000","#ffb15a"],["Polaris",6.4e7,"#fff3cf"]]],
-   ["Monsters",[["Polaris",6.4e7,"#fff3cf"],["Earth's orbit",2.99e8,"ring","#2a7fd4"],["Betelgeuse",1.06e9,"#ff6a3a"],["Neptune's orbit",9e9,"ring","#4f7ff0"],["M87* event horizon",3.8e10,"#000","#ff9a3a"]]]];
+  const SETS=[[T("Small worlds"),[["Ceres",940,"#8d8a86"],[T("Pluto"),2377,"#e3c9ac"],[T("Moon"),3474,"#c9c6bf"],[T("Mercury"),4879,"#a19b94"],[T("Ganymede"),5268,"#a89b8a"],[T("Mars"),6779,"#d0603a"],[T("Earth"),12742,"#2a7fd4"]]],
+   [T("The planets"),[[T("Earth"),12742,"#2a7fd4"],[T("Neptune"),49244,"#4f7ff0"],[T("Uranus"),50724,"#b5eef2"],[T("Saturn"),116460,"#ead7a4"],[T("Jupiter"),139820,"#e0bf97"]]],
+   [T("Into the stars"),[[T("Jupiter"),139820,"#e0bf97"],[T("Proxima Centauri"),214000,"#ff7a4a"],[T("The Sun"),1392700,"#ffc640"],[T("Sirius A"),2.38e6,"#cfe6ff"]]],
+   [T("Bigger still"),[[T("The Sun"),1392700,"#ffc640"],[T("Sirius A"),2.38e6,"#cfe6ff"],[T("Sgr A* event horizon"),2.4e7,"#000","#ffb15a"],[T("Polaris"),6.4e7,"#fff3cf"]]],
+   [T("Monsters"),[[T("Polaris"),6.4e7,"#fff3cf"],[T("Earth's orbit"),2.99e8,"ring","#2a7fd4"],["Betelgeuse",1.06e9,"#ff6a3a"],[T("Neptune's orbit"),9e9,"ring","#4f7ff0"],[T("M87* event horizon"),3.8e10,"#000","#ff9a3a"]]]];
   let mode="space",step=0;
-  el.innerHTML=`<div class="chips" id="sm"><button class="chip on" data-m="space">🪐 Cosmic sizes</button><button class="chip" data-m="ocean">🐋 Ocean lengths</button></div><div id="sbody"></div>`;
+  el.innerHTML=`<div class="chips" id="sm"><button class="chip on" data-m="space">${T("🪐 Cosmic sizes")}</button><button class="chip" data-m="ocean">${T("🐋 Ocean lengths")}</button></div><div id="sbody"></div>`;
   let K=null,stopA=null;
-  const drawSpace=()=>{$("#sbody").innerHTML=`<canvas class="lab-canvas" id="sc" style="height:min(50vh,420px)"></canvas><div class="ctrl"><div class="row" style="justify-content:space-between"><button class="btn" id="sp">${ic("prev")} Zoom in</button><b id="sn"></b><button class="btn pri" id="sx">Zoom out ${ic("next")}</button></div><p class="muted small" id="sd"></p></div>`;
+  const drawSpace=()=>{$("#sbody").innerHTML=`<canvas class="lab-canvas" id="sc" style="height:min(50vh,420px)"></canvas><div class="ctrl"><div class="row" style="justify-content:space-between"><button class="btn" id="sp">${ic("prev")}${T(" Zoom in")}</button><b id="sn"></b><button class="btn pri" id="sx">${T("Zoom out ")}${ic("next")}</button></div><p class="muted small" id="sd"></p></div>`;
     K=canvasKit($("#sc"));let anim=1;
-    const set=s=>{step=clamp(s,0,SETS.length-1);$("#sn").textContent=(step+1)+"/"+SETS.length+" · "+SETS[step][0];anim=0;const L=SETS[step][1];const big=L[L.length-1],sm=L[0];$("#sd").textContent=`${big[0]} is about ${fmt(big[1]/sm[1])} times wider than ${sm[0]}.`};
+    const set=s=>{step=clamp(s,0,SETS.length-1);$("#sn").textContent=(step+1)+"/"+SETS.length+" · "+SETS[step][0];anim=0;const L=SETS[step][1];const big=L[L.length-1],sm=L[0];$("#sd").textContent=`${big[0]}${T(" is about ")}${fmt(big[1]/sm[1])}${T(" times wider than ")}${sm[0]}.`};
     $("#sp").onclick=()=>set(step-1);$("#sx").onclick=()=>set(step+1);set(step);
     stopA=animLoop(dt=>{anim=Math.min(1,anim+dt*1.6);const c=K.ctx,W=K.W,H=K.H;c.clearRect(0,0,W,H);const L=SETS[step][1],max=L[L.length-1][1];
       const sum=L.reduce((a,x)=>a+x[1],0);const sc=Math.min(W*.9/sum,(H-70)/max)*(0.6+.4*anim);let x=(W-sum*sc)/2;const base=H-46;
@@ -1911,9 +2216,9 @@ LAB.scale=(el)=>{
         else{if(c2){c.strokeStyle=c2;c.lineWidth=3;c.shadowColor=c2;c.shadowBlur=12;c.beginPath();c.arc(cx,base-r,r,0,7);c.stroke();c.shadowBlur=0}const g=c.createRadialGradient(cx-r*.3,base-r*1.3,0,cx,base-r,r);g.addColorStop(0,col==="#000"?"#000":"#fff");g.addColorStop(.3,col);g.addColorStop(1,col==="#000"?"#000":"rgba(0,0,0,.6)");c.fillStyle=g;c.beginPath();c.arc(cx,base-r,r,0,7);c.fill()}
         c.fillStyle="rgba(255,255,255,.85)";c.font="600 11px Inter";c.textAlign="center";const ly=base+16+(i%2)*14;c.fillText(n,cx,ly);if(r<6){c.strokeStyle="rgba(255,255,255,.3)";c.beginPath();c.moveTo(cx,base-2*r-2);c.lineTo(cx,base-2*r-18);c.stroke()}});
       c.textAlign="start"})};
-  const drawOcean=()=>{const ref=[{n:"Human diver",len:1.7,ref:1},{n:"School bus",len:12,ref:1},{n:"Grain of sand",len:.0007,ref:1}];
+  const drawOcean=()=>{const ref=[{n:T("Human diver"),len:1.7,ref:1},{n:T("School bus"),len:12,ref:1},{n:T("Grain of sand"),len:.0007,ref:1}];
     const L=OCEAN.map(e=>({n:e.n,len:e.len,e})).concat(ref).sort((a,b)=>a.len-b.len);const lo=Math.log10(.0003),hi=Math.log10(40);const pos=v=>(Math.log10(v)-lo)/(hi-lo)*100;
-    $("#sbody").innerHTML=`<div class="card"><p class="muted small" style="margin-top:0">Lengths on a <b>logarithmic</b> scale: each tick is 10× bigger than the last. Tap a creature to visit it.</p>
+    $("#sbody").innerHTML=`<div class="card"><p class="muted small" style="margin-top:0">${T("Lengths on a ")}<b>${T("logarithmic")}</b>${T(" scale: each tick is 10× bigger than the last. Tap a creature to visit it.")}</p>
      <div style="display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);margin:0 0 6px 34%">${["1 mm","1 cm","10 cm","1 m","10 m"].map(s=>`<span>${s}</span>`).join("")}</div>
      ${L.map(x=>`<div ${x.e?`data-ex="${x.e.id}"`:""} style="display:grid;grid-template-columns:34% 1fr;align-items:center;gap:8px;padding:3px 0;cursor:${x.e?"pointer":"default"}"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${x.ref?"color:var(--gold);font-weight:700":""}">${x.n}</span><div style="height:12px;border-radius:6px;width:${pos(x.len)}%;background:${x.ref?"linear-gradient(90deg,#ffd27a55,#ffd27a)":"linear-gradient(90deg,#3ee6d633,#3ee6d6)"}"></div></div>`).join("")}</div>`};
   const show=m=>{mode=m;if(stopA){stopA();stopA=null}if(K){K.stop();K=null}$$("#sm .chip").forEach(c=>c.classList.toggle("on",c.dataset.m===m));m==="space"?drawSpace():drawOcean()};
@@ -1930,19 +2235,19 @@ function genQ(w,r){
     const t=Math.floor(r()*3);
     if(w==="ocean"){
       if(t===0){const by={};shuffle(OCEAN,r).forEach(e=>{if(!by[e.zone])by[e.zone]=e});const four=pick(Object.values(by),4);if(four.length<4)continue;const best=four.reduce((a,b)=>a.at>b.at?a:b);
-        return mkQ("Which of these is usually found deepest?",best.n,four.filter(e=>e!==best).map(e=>e.n),four.map(e=>`${e.n}: ~${fmt(e.at)} m`).join(" · "),r)}
-      if(t===1){const e=pick(OCEAN,1)[0],z=ZONES.find(x=>x.id===e.zone);return mkQ(`In which zone is the ${e.n} usually found?`,z.n,pick(ZONES.filter(x=>x!==z),3).map(x=>x.n),`The ${e.n} is typically seen around ${fmt(e.at)} m, in the ${z.n} (${fmt(z.from)}–${fmt(z.to)} m).`,r)}
+        return mkQ(T("Which of these is usually found deepest?"),best.n,four.filter(e=>e!==best).map(e=>e.n),four.map(e=>`${e.n}: ~${fmt(e.at)} m`).join(" · "),r)}
+      if(t===1){const e=pick(OCEAN,1)[0],z=ZONES.find(x=>x.id===e.zone);return mkQ(`${T("In which zone is the ")}${e.n}${T(" usually found?")}`,z.n,pick(ZONES.filter(x=>x!==z),3).map(x=>x.n),`${T("The ")}${e.n}${T(" is typically seen around ")}${fmt(e.at)}${T(" m, in the ")}${z.n} (${fmt(z.from)}–${fmt(z.to)} m).`,r)}
       const four=pick(OCEAN.filter(e=>e.len>=.05),4).sort((a,b)=>b.len-a.len);if(four[0].len/four[1].len<1.4)continue;
-      return mkQ("Which of these grows the largest?",four[0].n,four.slice(1).map(e=>e.n),four.map(e=>`${e.n}: ${e.size}`).join(" · "),r)}
+      return mkQ(T("Which of these grows the largest?"),four[0].n,four.slice(1).map(e=>e.n),four.map(e=>`${e.n}: ${e.size}`).join(" · "),r)}
     else{
       if(t===0){const four=pick(SPACE.filter(e=>e.id!=="earth"),4).sort((a,b)=>b.km-a.km);if(four[0].km/four[1].km<3)continue;
-        return mkQ("Which of these is farthest from Earth?",four[0].n,four.slice(1).map(e=>e.n),four.map(e=>`${e.n}: ${fmtDist(e.km)}`).join(" · "),r)}
+        return mkQ(T("Which of these is farthest from Earth?"),four[0].n,four.slice(1).map(e=>e.n),four.map(e=>`${e.n}: ${fmtDist(e.km)}`).join(" · "),r)}
       if(t===1){const L=SPACE.filter(e=>e.km>2e5);const e=pick(L,1)[0];const others=pick(L.filter(o=>Math.abs(Math.log10(o.km/e.km))>.8),3);if(others.length<3)continue;const vals=[e,...others].map(o=>fmtDur(o.km/C_KMS));if(new Set(vals).size<4)continue;
-        return mkQ(`Roughly how long does light from ${e.n} take to reach Earth?`,vals[0],vals.slice(1),`Light from ${e.n} (${fmtDist(e.km)}) takes about ${vals[0]}.`,r)}
+        return mkQ(`${T("Roughly how long does light from ")}${e.n}${T(" take to reach Earth?")}`,vals[0],vals.slice(1),`${T("Light from ")}${e.n} (${fmtDist(e.km)}${T(") takes about ")}${vals[0]}.`,r)}
     }
     const L=w==="ocean"?OCEAN:SPACE,e=pick(L,1)[0];const words=e.n.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(s=>s.length>3&&!["giant","great","deep","ocean"].includes(s));
     const fact=shuffle(e.facts,r).find(f=>!words.some(wd=>f.toLowerCase().includes(wd)));if(!fact)continue;
-    return mkQ(`Which exhibit is this? “${fact}”`,e.n,pick(L.filter(o=>o!==e),3).map(o=>o.n),`That's the ${e.n}. ${e.dyk}`,r);
+    return mkQ(`${T("Which exhibit is this? “")}${fact}${T("”")}`,e.n,pick(L.filter(o=>o!==e),3).map(o=>o.n),`${T("That's the ")}${e.n}. ${e.dyk}`,r);
   }
   return null;
 }
@@ -1953,42 +2258,42 @@ function buildRound(mode,r){
   return shuffle(out,r);
 }
 VIEWS.quiz=(mode)=>{
-  setTitle("Quiz Hall","Test your knowledge");
+  setTitle(T("Quiz Hall"),T("Test your knowledge"));
   const today=todayStr(),dailyDone=ST.daily[today]!=null;
   if(!mode){
-    const M=[["ocean","🌊","Ocean Quiz","10 questions about the deep sea","ocean"],["space","🚀","Space Quiz","10 questions about the cosmos","space"],["mixed","🌗","Mixed Quiz","The best of both worlds",""],["daily","📅","Daily Challenge",dailyDone?`Done today: ${ST.daily[today]}/10. Come back tomorrow!`:"Same 10 questions for everyone today · +50 bonus XP",""]];
-    view.innerHTML=`<div class="wrap fade-in"><h1>Quiz Hall</h1><p class="muted">Each round mixes questions from a hand-written bank with questions generated from the museum's exhibits, so no two rounds are the same.</p>
+    const M=[["ocean","🌊",T("Ocean Quiz"),T("10 questions about the deep sea"),"ocean"],["space","🚀",T("Space Quiz"),T("10 questions about the cosmos"),"space"],["mixed","🌗",T("Mixed Quiz"),T("The best of both worlds"),""],["daily","📅",T("Daily Challenge"),dailyDone?`${T("Done today: ")}${ST.daily[today]}${T("/10. Come back tomorrow!")}`:T("Same 10 questions for everyone today · +50 bonus XP"),""]];
+    view.innerHTML=`<div class="wrap fade-in"><h1>${T("Quiz Hall")}</h1><p class="muted">${T("Each round mixes questions from a hand-written bank with questions generated from the museum's exhibits, so no two rounds are the same.")}</p>
      <div class="grid2">${M.map(([id,e,n,d,w])=>`<div class="card wing ${w}" data-go="#quiz/${id}"><div class="ic" style="font-size:3rem;display:grid;place-items:center">${e}</div><div><h3>${n}</h3><span class="muted small">${d}</span></div></div>`).join("")}</div>
-     <div class="readout" style="margin-top:16px"><div><small>Quizzes played</small><b>${ST.quizzes}</b></div><div><small>Best score</small><b>${ST.best}/10</b></div><div><small>Question bank</small><b>${QB.length}+ generated</b></div></div></div>`;
+     <div class="readout" style="margin-top:16px"><div><small>${T("Quizzes played")}</small><b>${ST.quizzes}</b></div><div><small>${T("Best score")}</small><b>${ST.best}/10</b></div><div><small>${T("Question bank")}</small><b>${QB.length}+ generated</b></div></div></div>`;
     return{fx:"lobby"};
   }
   const isDaily=mode==="daily";const r=isDaily?rng(hashStr("daily"+today)):Math.random;
   const Q=buildRound(isDaily?"mixed":mode,r);let i=0,score=0,streak=0,xp=0;const res=[];
   const world=mode==="ocean"||mode==="space"?mode:null;
   const draw=()=>{const q=Q[i];
-    view.innerHTML=`<div class="wrap fade-in" style="max-width:720px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${isDaily?"Daily Challenge":mode+" quiz"} · Question ${i+1}/${Q.length}</span><span class="chip">${streak>=2?"🔥 "+streak+" streak":"Score "+score}</span></div>
+    view.innerHTML=`<div class="wrap fade-in" style="max-width:720px"><div class="row" style="justify-content:space-between"><span class="eyebrow">${T(isDaily?T("Daily Challenge"):mode==="ocean"?"Ocean quiz":mode==="space"?"Space quiz":"Mixed quiz")}${T(" · Question ")}${i+1}/${Q.length}</span><span class="chip">${streak>=2?"🔥 "+streak+T(" streak"):T("Score ")+score}</span></div>
      <div class="qprog">${Q.map((_,k)=>`<i class="${k<i?(res[k]?"ok":"bad"):k===i?"cur":""}"></i>`).join("")}</div>
      <h2 style="font-size:clamp(1.3rem,4.6vw,1.8rem)">${q.q}</h2><div id="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join("")}</div><div id="fb"></div></div>`;
     $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const k=+b.dataset.k,ok=k===q.ans;
       $$(".opt").forEach((o,j)=>{o.disabled=true;if(j===q.ans)o.classList.add("ok");else if(j===k)o.classList.add("bad")});
       res[i]=ok;if(ok){score++;streak++;const g=10+(streak>=3?5:0);xp+=g;AUD.ok()}else{streak=0;AUD.bad()}
-      $("#fb").innerHTML=`<div class="dyk" style="border-color:${ok?"var(--ok)":"var(--bad)"}"><b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Correct!"+(streak>=3?" Streak bonus +5":""):"Not quite"}</b>${q.x}</div><button class="btn pri" id="nx" style="width:100%">${i<Q.length-1?"Next question":"See results"}</button>`;
+      $("#fb").innerHTML=`<div class="dyk" style="border-color:${ok?"var(--ok)":"var(--bad)"}"><b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?T("Correct!")+(streak>=3?T(" Streak bonus +5"):""):T("Not quite")}</b>${q.x}</div><button class="btn pri" id="nx" style="width:100%">${i<Q.length-1?T("Next question"):T("See results")}</button>`;
       $("#nx").onclick=()=>{i++;i<Q.length?draw():end()};$("#nx").scrollIntoView({behavior:"smooth",block:"nearest"})};
   };
   const end=()=>{ST.quizzes++;ST.best=Math.max(ST.best,score);if(isDaily&&!dailyDone){ST.daily[today]=score;xp+=50}save();addXP(xp);
     award("quiz1");if(ST.quizzes>=10)award("quiz10");if(score===Q.length)award("perfect");if(isDaily)award("daily");
-    const msg=score===10?"Flawless! You're a true explorer.":score>=8?"Excellent work!":score>=5?"Good effort. Visit the exhibits to learn more.":"The museum awaits. Explore the exhibits and try again!";
-    view.innerHTML=`<div class="wrap fade-in" style="max-width:720px;text-align:center"><div class="eyebrow">${isDaily?"Daily Challenge":"Round"} complete</div><h1 style="font-size:4rem;color:var(--gold)">${score}/${Q.length}</h1><p>${msg}</p><p class="muted">+${xp} XP${isDaily&&!dailyDone?" (including +50 daily bonus)":""}</p>
-     <div class="row" style="justify-content:center;margin:16px 0"><button class="btn pri" id="again">Play again</button><button class="btn" data-go="#quiz">Quiz Hall</button></div>
+    const msg=score===10?T("Flawless! You're a true explorer."):score>=8?T("Excellent work!"):score>=5?T("Good effort. Visit the exhibits to learn more."):T("The museum awaits. Explore the exhibits and try again!");
+    view.innerHTML=`<div class="wrap fade-in" style="max-width:720px;text-align:center"><div class="eyebrow">${isDaily?T("Daily Challenge"):T("Round")} complete</div><h1 style="font-size:4rem;color:var(--gold)">${score}/${Q.length}</h1><p>${msg}</p><p class="muted">+${xp} XP${isDaily&&!dailyDone?T(" (including +50 daily bonus)"):""}</p>
+     <div class="row" style="justify-content:center;margin:16px 0"><button class="btn pri" id="again">${T("Play again")}</button><button class="btn" data-go="#quiz">${T("Quiz Hall")}</button></div>
      <div style="text-align:left">${Q.map((q,k)=>`<div class="card" style="margin:8px 0;border-color:${res[k]?"rgba(78,240,160,.4)":"rgba(255,107,107,.4)"}"><b>${res[k]?"✓":"✗"} ${q.q}</b><div class="small" style="color:var(--ok);margin-top:4px">${q.opts[q.ans]}</div><div class="muted small">${q.x}</div></div>`).join("")}</div></div>`;
     $("#again").onclick=()=>render();view.scrollTop=0};
-  if(isDaily&&dailyDone){view.innerHTML=`<div class="wrap fade-in" style="text-align:center"><h1>📅 Already done today!</h1><p class="muted">You scored ${ST.daily[today]}/10. A new Daily Challenge appears tomorrow. You can still replay it for practice (no bonus).</p><div class="row" style="justify-content:center"><button class="btn pri" id="prac">Practice anyway</button><button class="btn" data-go="#quiz">Quiz Hall</button></div></div>`;
+  if(isDaily&&dailyDone){view.innerHTML=`<div class="wrap fade-in" style="text-align:center"><h1>${T("📅 Already done today!")}</h1><p class="muted">${T("You scored ")}${ST.daily[today]}${T("/10. A new Daily Challenge appears tomorrow. You can still replay it for practice (no bonus).")}</p><div class="row" style="justify-content:center"><button class="btn pri" id="prac">${T("Practice anyway")}</button><button class="btn" data-go="#quiz">${T("Quiz Hall")}</button></div></div>`;
     $("#prac").onclick=draw;return{fx:"lobby"}}
   draw();return{world,fx:world?"plain-"+world:"lobby"};
 };
 
 /* ============================ BOOT ============================ */
-applySettings();updXP();updSnd();updFsBtn();FX.init();render();
+applyLang();applySettings();updXP();updSnd();updFsBtn();FX.init();render();
 let noFsSession=false;
 function enter(fs){entered=true;if(!fs)noFsSession=true;if(fs&&ST.s.fs)fsReq();$("#splash").classList.add("gone");if(ST.s.sound){AUD.init();AUD.set($("#app").classList.contains("ocean")?"ocean":"space")}checkBadges()}
 $("#enterBtn").onclick=()=>enter(true);$("#enterNoFs").onclick=()=>enter(false);
