@@ -1744,7 +1744,6 @@ function speak(text,btn){
   if(ss.speaking||ss.pending){ss.cancel();btn&&btn.classList.remove("on");return}
   const go=()=>{
     const voice=pickVoice(),lang=LANG==="sv"?"sv-SE":"en-GB";
-    if(!voice&&LANG==="sv")toast(T("No Swedish voice found on this device. Add one in your phone's text-to-speech settings."),5000);
     /* speak sentence by sentence: some browsers stop long utterances after ~15 s */
     const parts=text.split(/(?<=[.!?…])\s+/).filter(s=>s.trim());
     btn&&btn.classList.add("on");
@@ -1763,7 +1762,9 @@ function fsExit(){const f=document.exitFullscreen||document.webkitExitFullscreen
 function updFsBtn(){$("#fsBtn").classList.toggle("on",fsActive());$("#fsBtn").style.display=fsSupported?"":"none"}
 document.addEventListener("fullscreenchange",updFsBtn);document.addEventListener("webkitfullscreenchange",updFsBtn);
 let entered=false;
-document.addEventListener("click",()=>{if(entered&&!noFsSession&&ST.s.fs&&fsSupported&&!fsActive())fsReq()},true);
+const fsWanted=()=>entered&&!noFsSession&&ST.s.fs&&fsSupported&&!fsActive();
+document.addEventListener("click",e=>{if(fsWanted()&&!e.target.closest("#fsBtn"))fsReq()},true);
+document.addEventListener("keydown",e=>{if(fsWanted()&&!["Escape","F11","Tab","Alt","Control","Meta","Shift"].includes(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey)fsReq()},true);
 
 /* ============================ BACKGROUND FX ============================ */
 const FX={cv:$("#fx"),mode:"lobby",depth:0,prog:0,scroll:0,t:0,run:true,
